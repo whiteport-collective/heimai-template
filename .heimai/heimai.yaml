@@ -8,6 +8,8 @@ language: en
 decisions: .heimai/00-decisions.md
 brief: .heimai/01-brief/
 impact_map: .heimai/02-impact-map/
+brand: .heimai/03-brand/
+progress: .heimai/05-progress/  # vibe.md, the overview deck and the design log
 users: .heimai/users/
 sessions: .heimai/06-sessions/
 projects: .heimai/projects/  # one folder per project, each with feature.yaml
@@ -15,6 +17,16 @@ tasks:  # a folder per field, a file per process; the glass reads `- [ ]` lines 
   - .heimai/tasks/inbox.md
   - .heimai/tasks/**/*.md
 inbox: .heimai/tasks/inbox.md
+# governance: .heimai/governance-compliance/   # written by governance-init when the business wants a policy
+
+structure:                     # where new documents go, one line per folder (heimai-yaml.md); the person sets and renames them
+  _: What fits no line below is asked about in one line, never put in a folder of its own.
+  brief: The brief and its documents.
+  impact_map: The impact map.
+  brand: The brand and design system.
+  progress: Where the Heim stands, in vibe.md, the overview deck and the design log.
+  projects: One folder per project, each with feature.yaml.
+  sessions: Handovers, per person and agent.
 
 agents_woken: [idun, saga]  # the agents woken here: the sync copies only these and what they use
 capabilities: []             # skills woken without an agent, by name; each is copied with what it uses

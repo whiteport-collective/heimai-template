@@ -1,0 +1,2 @@
+# One line ending in the repo, so git does not warn on every file in Windows.
+* text=auto eol=lf
