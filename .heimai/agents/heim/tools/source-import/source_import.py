@@ -2,7 +2,7 @@
 """source-import: take any framework or repo with agents or skills into a Heim.
 
 Decision 24. The recipe (agents/<source>/import.yaml) says what to take, where each part
-lands in the eight layers, how skills are split and what is corrected. This script does it,
+lands in the nine layers, how skills are split and what is corrected. This script does it,
 the same way every time, so the adaptation survives when the source is updated.
 
     python source_import.py scan <git-url-or-path> [--ref <sha|branch>]
@@ -14,7 +14,7 @@ run   clones the source at the commit in import.lock (or the newest with --updat
       the recipe into the recipe's folder, and writes source.md, import-report.md and the lock.
       A correction whose anchor is gone is not guessed at: it is listed for the person.
 
-Needs git and Python 3.9+ with PyYAML.
+Needs git and Python 3.11+ with PyYAML; a recipe with `render:` also needs jinja2 (render.py).
 """
 from __future__ import annotations
 
@@ -55,21 +55,22 @@ def git(*args: str, cwd: Path | None = None) -> str:
 
 def fetch(source: str, ref: str | None) -> tuple[Path, str]:
     """Return a checkout of the source at ref (default: newest on the default branch) and its sha."""
-    if Path(source).exists():
-        path = Path(source).resolve()
-    else:
-        name = re.sub(r"[^a-z0-9]+", "-", source.lower().split("://")[-1]).strip("-")
-        path = CACHE / name
-        if (path / ".git").exists():
-            git("fetch", "--quiet", "origin", cwd=path)
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            git("clone", "--quiet", source, str(path))
+    local = Path(source)
+    if local.exists() and not (local / ".git").exists():
+        return local.resolve(), "local"        # a plain folder is read as it is
+    # A git source, a URL or a local checkout, is cloned into the cache and checked out there: a local path is the
+    # person's own working checkout, never detached in place (found making Harbourline a Heim, 2026-12-13).
+    key = str(local.resolve()) if local.exists() else source
+    name = re.sub(r"[^a-z0-9]+", "-", key.lower().split("://")[-1]).strip("-")
+    path = CACHE / name
     if (path / ".git").exists():
-        target = ref or git("rev-parse", "origin/HEAD", cwd=path) if not Path(source).exists() else (ref or "HEAD")
-        git("checkout", "--quiet", "--detach", target, cwd=path)
-        return path, git("rev-parse", "HEAD", cwd=path)
-    return path, "local"
+        git("fetch", "--quiet", "origin", cwd=path)
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        git("clone", "--quiet", str(local.resolve()) if local.exists() else source, str(path))
+    target = ref or git("rev-parse", "origin/HEAD", cwd=path)
+    git("checkout", "--quiet", "--detach", target, cwd=path)
+    return path, git("rev-parse", "HEAD", cwd=path)
 
 
 # ---------------------------------------------------------------- markdown helpers
@@ -88,6 +89,49 @@ def join_front_matter(fm: dict, body: str) -> str:
         return body
     dumped = yaml.safe_dump(fm, sort_keys=False, allow_unicode=True, width=100).strip()
     return f"---\n{dumped}\n---\n\n{body}"
+
+
+# ---- giving the imported skills to the agents that use them (Mårten, 2026-12-16: "Vårt system för att läsa in
+# andras skills ska också ge dem till våra agenter"). heim-sync takes only what a woken agent's persona names, so a
+# skill no persona lists never reaches a Heim.
+
+SKILLS_LINE = re.compile(r"^skills:[ \t]*\[(.*?)\][ \t]*$", re.M)
+VERSION_LINE = re.compile(r"^version:[ \t]*(\d+)\.(\d+)\.(\d+)[ \t]*$", re.M)
+
+
+def imported_skills(root: Path) -> list[str]:
+    """The skills a source folder holds, as references with its prefix: `taste/design-taste-frontend`. A skill is a
+    folder in `skills/` with a SKILL.md: what heim-sync takes. A source's own form (BMad's workflow.yaml) is not given
+    until it is translated into Heim's layers."""
+    return sorted(f"{root.name}/{f.parent.name}" for f in (root / "skills").glob("*/SKILL.md"))
+
+
+def give_plan(root: Path, used_by: list[str], skills: list[str]) -> tuple[dict[Path, str], list[str], list[str]]:
+    """Each persona in `used_by` with the source's skills added to `skills:` and its patch version bumped.
+    Returns the new persona texts, what was given, and what could not be (no persona, no `skills:` line)."""
+    new, given, missing = {}, [], []
+    for agent in used_by:
+        persona = root.parent / "heim" / "agents" / agent / "persona.md"
+        if not persona.is_file():
+            missing.append(f"used_by names {agent}, but there is no {persona.relative_to(root.parent)}")
+            continue
+        text = persona.read_text(encoding="utf-8")
+        m = SKILLS_LINE.search(text)
+        if not m:
+            missing.append(f"{agent}'s persona has no `skills: [...]` line to add {', '.join(skills)} to")
+            continue
+        have = [s.strip() for s in m.group(1).split(",") if s.strip()]
+        add = [s for s in skills if s not in have]
+        if not add:
+            continue
+        text = text[:m.start()] + f"skills: [{', '.join(have + add)}]" + text[m.end():]
+        v = VERSION_LINE.search(text)
+        if v:
+            text = text[:v.start()] + f"version: {v.group(1)}.{v.group(2)}.{int(v.group(3)) + 1}" + text[v.end():]
+        new[persona] = text
+        given.append(f"gave {', '.join(add)} to {agent}")
+    return new, given, missing
+
 
 
 def heading_level(line: str) -> int:
@@ -293,10 +337,23 @@ class Import:
         self.checkout, self.sha = fetch(s["repo"], ref)
         self.date = dt.date.today().isoformat()
         self.take()
+        if self.recipe.get("render"):
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import render  # needs jinja2, only for a recipe that renders
+            try:
+                self.applied += render.render_into(self.files, self.root, self.recipe["name"], self.recipe,
+                                                   split_front_matter, join_front_matter)
+            except render.RenderError as e:
+                raise SystemExit(f"render: {e}")
         self.front_matter()
         self.splits()
         self.corrections()
         self.stamp()
+        skills = sorted({f"{self.root.name}/{p.parent.name}" for p in self.files
+                         if p.name == "SKILL.md" and p.parent.parent.name == "skills"})
+        self.personas, given, missing = give_plan(self.root, self.recipe.get("used_by", []), skills)
+        self.applied += given
+        self.missing += missing
         self.files[self.root / "source.md"] = self.source_md()
         self.files[self.root / "import-report.md"] = self.report()
         if self.dry:
@@ -312,6 +369,8 @@ class Import:
                 p.write_text(c, encoding="utf-8", newline="\n")
             else:
                 p.write_bytes(c)
+        for persona, text in self.personas.items():  # outside the source's folder, so not in its manifest
+            persona.write_text(text, encoding="utf-8", newline="\n")
         (self.root / MANIFEST).write_text(json.dumps(sorted(new), indent=1), encoding="utf-8")
         self.lock_path.write_text(json.dumps({"repo": s["repo"], "commit": self.sha, "date": self.date}, indent=1) + "\n", encoding="utf-8")
         print(self.files[self.root / "import-report.md"])
@@ -323,11 +382,23 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("scan"); a.add_argument("source"); a.add_argument("--ref")
     b = sub.add_parser("run"); b.add_argument("recipe"); b.add_argument("--update", action="store_true"); b.add_argument("--dry-run", action="store_true")
+    g = sub.add_parser("give"); g.add_argument("recipe"); g.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     if args.cmd == "scan":
         print(scan(args.source, args.ref))
+    elif args.cmd == "give":
+        recipe = Path(args.recipe).resolve()
+        root = recipe.parent
+        used_by = (yaml.safe_load(recipe.read_text(encoding="utf-8")) or {}).get("used_by", [])
+        personas, given, missing = give_plan(root, used_by, imported_skills(root))
+        for line in given + [f"not given: {m}" for m in missing] or ["nothing to give: every agent in used_by has the skills"]:
+            print(line)
+        if not args.dry_run:
+            for persona, text in personas.items():
+                persona.write_text(text, encoding="utf-8", newline="\n")
+        sys.exit(1 if missing else 0)
     else:
         Import(Path(args.recipe), args.update, args.dry_run).run()
 

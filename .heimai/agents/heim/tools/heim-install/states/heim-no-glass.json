@@ -1,0 +1,45 @@
+{
+  "preset": "heim-no-glass",
+  "about": "The Heim exists and holds its installation; the glass is not signed in yet.",
+  "os": "windows",
+  "dev_root": "C:/heim",
+  "language": "en",
+  "person_name": "Alex Berg",
+  "permissions": true,
+  "programs": {
+    "git": true,
+    "gh": true,
+    "pyyaml": true
+  },
+  "package_manager": true,
+  "bitwarden": {
+    "installed": true,
+    "status": "locked"
+  },
+  "github": {
+    "account": "alex-berg"
+  },
+  "gh_auth": "alex-berg",
+  "git": {
+    "ready": true
+  },
+  "heim": {
+    "repo": true,
+    "cloned": true,
+    "written": true
+  },
+  "glass": {
+    "app": false
+  },
+  "person": {
+    "bitwarden": "use"
+  },
+  "memory": {
+    "started": true,
+    "purpose": [],
+    "github_user": "alex-berg",
+    "synced": true
+  },
+  "ran": [],
+  "fail": {}
+}

@@ -3,7 +3,8 @@ name: needs-not-solutions
 source: heim
 applies_to: the impact map and the brief's target users
 used_by: [saga]
-decided: 2026-11-04 (the impact map replaces the trigger map, the features row removed); skill review 2026-11-10
+decided: Mårten, 2026-11-04 (the impact map replaces the trigger map, the features row removed); skill review 2026-11-10
+version: 0.1.0
 ---
 
 # Needs, not solutions

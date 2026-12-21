@@ -4,7 +4,7 @@ Heim's memory for people is plain markdown in two git cabinets. Several others w
 
 ## The decision
 
-**Soul files in git, not a memory database** (2026-11-11). The reasons, in order of weight:
+**Soul files in git, not a memory database** (Mårten, 2026-11-11). The reasons, in order of weight:
 
 1. **Anyone can read it.** The person opens the file and sees exactly what the agents believe about them, and corrects it. A database of embeddings cannot be read that way.
 2. **Every agent and tool can use it.** Claude, Copilot, Codex and OpenClaw all read markdown from a repo. No MCP server, no middleware, nothing to keep running.
@@ -21,7 +21,7 @@ Substack: [natesnewsletter.substack.com](https://natesnewsletter.substack.com/) 
 | What | Taken? |
 |---|---|
 | **The two filing cabinets:** one for what the person works on, which stays with the work, and one for who the person is, which travels with them | **Taken.** It is the core of the soul files: the work cabinet and the private cabinet |
-| **Agent Space** (a shared database the agents read and write through MCP) came from his thinking too | **Built and dropped.** HeimAI built it, then scrapped it: a database and an MCP server to run, and memory nobody could read. Heim went to git |
+| **Agent Space** (a shared database the agents read and write through MCP) came from his thinking too | **Built and dropped.** The owner built it, then scrapped it: a database and an MCP server to run, and memory nobody could read. Heim went to git |
 | **Open Brain (OB1):** one database (Supabase, Postgres with pgvector), an AI gateway and an MCP server, so every AI tool shares one memory of the person, stored as "thoughts" in a table | **Not taken.** It is the architecture we left with Agent Space. Its licence, FSL-1.1-MIT, is not open source: it forbids competing use, and each release becomes MIT only two years later, so none of its code can go into MIT-licensed HeimAI |
 | Ideas in OB1 worth following: auto-capture at session end, panning for gold in transcripts, a five-layer interview on how a person works, provenance and use-policy on memories, memory for OpenClaw agents | **Taken as ideas when built,** rewritten in Heim's way and credited. Not watched monthly: OB1 is read again when one of these is built (decision 39) |
 
@@ -38,17 +38,19 @@ An idea file, not code: paste it into your agent and it builds its own version. 
 | **The agent does the bookkeeping:** the person thinks, the agent keeps the files current | **Taken.** "Learn as you go": the agent writes the correction into the right file at once, merged, not appended |
 | **Files, not retrieval,** at personal scale | **Taken,** reason 5 above |
 | **The health check** for contradictions, stale lines and gaps | **To be taken.** Listed under Not yet in the skill; a candidate for the Watchdog |
-| **The idea file as a way to share** a method: instructions an agent adapts, instead of code | Already Heim's way: a skill is an idea file with a frame. Much like a BMad brief |
+| **The idea file as a way to share** a method: instructions an agent adapts, instead of code | Already Heim's way: a skill is an idea file with a frame. The owner's comparison: much like a BMad brief |
 | **A free-form wiki** where any page can link to any other | **Not taken.** Heim's knowledge is ordered in threads (processes, projects, people, decisions), which is easier to follow and to show in the glass. What the ordered threads lack is a place for loose ideas, which is why the idea bank was added |
 
 ## OpenClaw
 
-OpenClaw's agent workspace has its own `SOUL.md` and `MEMORY.md`. An agent run in OpenClaw with Claude does not use them; its `SOUL.md` says that everything that matters is written in git, and every round pulls first and ends with a report.
+Installed on the Lighthouse; how it was set up is in the Lighthouse installation log (`04-projects/lighthouse/installation-log.md`).
+
+OpenClaw's agent workspace has its own `SOUL.md` and `MEMORY.md`. On the Lighthouse, the person's own agent runs in OpenClaw with Claude, which does not use them; its `SOUL.md` says that everything that matters is written in git, and every round pulls first and ends with a report.
 
 | What | Taken? |
 |---|---|
 | The names `SOUL.md` and the idea of a soul file per agent | **Shared,** not taken: the same word, arrived at in parallel. Heim's soul files are per person, not per agent |
-| `MEMORY.md` and its nightly "dreaming" | **Not taken.** Turned off; the memory is in git |
+| `MEMORY.md` and its nightly "dreaming" | **Not taken.** Turned off on the Lighthouse; the memory is in git |
 
 ## soul.py
 

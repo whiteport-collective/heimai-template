@@ -5,12 +5,11 @@ skills: [onboarding]
 needs: Python 3.10+, git, the GitHub CLI
 version: 0.1.0
 status: specified
-copied_from: whiteport-design-studio, skills/install-wds.md (2026-11-19), its mechanical steps
 ---
 
 # heim-setup
 
-**A specification, not built yet.** Until it is, the agent runs the commands below by hand, one at a time, each after the person's yes. The person's own Heim and the per-computer file are what make every other Heim on the computer findable.
+**A specification, not built yet.** On a clean computer, `create-private` and `write-computer-file` are done by [heim-install](../heim-install/tool.md)'s `heim` step (decision 46); what is left here is for a person who already has a Heim, above all `clone` on a new computer. Until it is, the agent runs the commands below by hand, one at a time, each after the person's yes. The person's own Heim and the per-computer file are what make every other Heim on the computer findable.
 
 ## Commands (to build)
 
@@ -32,7 +31,7 @@ then `heim-scaffold create --kind private --into <that folder> --yes`, commit an
 
 ### write-computer-file
 
-Writes the per-computer file (today `~/.wds/me.md`, outside every repo) from [`templates/heim/me.md`](../../templates/heim/me.md): `user`, `github`, `name`, `language`, `private`, `dev_root`. Nothing else goes there; what differs per computer (the large-file folder, the screens, the microphone) is kept in the person's own Heim under the computer's name (decision 33). An existing file is shown with the lines that would change, and changed only with `--yes`.
+Writes the per-computer file (today `~/.heimai/me.md`, outside every repo) from [`templates/heim/me.md`](../../templates/heim/me.md): `user`, `github`, `name`, `language`, `private`, `dev_root`. Nothing else goes there; what differs per computer (the large-file folder, the screens, the microphone) is kept in the person's own Heim under the computer's name (decision 33). An existing file is shown with the lines that would change, and changed only with `--yes`.
 
 ### clone
 
@@ -46,5 +45,5 @@ Clones the Heims this computer should have, as the person's own Heim lists them,
 
 ## Open
 
-- The per-computer file's name and folder once Heim moves to `.heimai/` (decision 34): `~/.wds/me.md` today.
+- The per-computer file's name and folder once Heim moves to `.heimai/` (decision 34): `~/.heimai/me.md` today.
 - How the person's own Heim lists the Heims and the computers each belongs on (`heims:` in its `heimai.yaml`, per the floor-plan draft).

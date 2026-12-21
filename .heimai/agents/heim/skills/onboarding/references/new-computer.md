@@ -7,10 +7,10 @@ On the working computer, write a handover to Idun in the person's own Heim, with
 1. **The programs:** git, the GitHub CLI and Python 3.10 or newer (on a Mac, Homebrew first and ahead of Apple's Python in the path). `machine check` on the new computer shows what is missing.
 2. **The login:** `gh auth login` in the browser, and the pending invitations the person expects.
 3. **The repos:** every Heim this computer should have, as `<owner>/<repo>` and where it goes relative to the dev root, taken from the person's own Heim, so every agent and handover finds them in the same place as on this computer. Not every computer reaches every Heim: an employer's computer gets only the private Heim and the job's (ask once which).
-4. **The per-computer file:** the lines for the new computer (`user`, `github`, `name`, `language`, `private`, `dev_root`), with its own paths.
+4. **The per-computer file:** the lines for the new computer (`user`, `github`, `name`, `language`, `private`, `dev_root`, and `glass_url`, which is `https://heim.heimai.org` unless the person's glass lives elsewhere), with its own paths.
 5. **What differs per computer** and lives in the person's own Heim under this computer's name: the large-file folder, the screens and the microphone, named the first time they are used.
 
-No passwords or keys in the handover: logins happen in the browser and keys stay in the password manager.
+No passwords or keys in the handover: logins happen in the browser and keys stay in Bitwarden.
 
 Commit and push the handover, and give the person one sentence to say on the new computer, in their language, in its own code block:
 

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<!-- A Heim presentation: the deck the glass shows on top of its folder, named in view.yaml.
+     Written from its script beside it (`presentation-script.md`): change the script
+     first, then rebuild this deck from it, one <section class="slide"> per script section, in the same order.
+     The look is the client's: the link below is the path from this folder to the design system's built tokens.css
+     (`{{tokens}}` in this shell). The deck reads only its `heim` roles (--heim-*); without one it falls back to the neutral values below. -->
+<link rel="stylesheet" href="{{tokens}}">
+<style>
+  :root {
+    --d-paper: var(--heim-paper, #f6f4ef); --d-surface: var(--heim-surface, #ffffff);
+    --d-ink: var(--heim-ink, #16181a); --d-ink-2: var(--heim-ink-2, #4a4f55); --d-ink-3: var(--heim-ink-3, #6b7177);
+    --d-line: var(--heim-line, #d9d7d2); --d-accent: var(--heim-accent, #b8892e); --d-accent-ink: var(--heim-accent-ink, var(--d-accent));
+    --d-pos: var(--heim-positive, var(--d-accent)); --d-neg: var(--heim-negative, #b4553a);
+    --d-display: var(--heim-font-display, "Geist", ui-sans-serif, system-ui, sans-serif);
+    --d-body: var(--heim-font-body, "Geist", ui-sans-serif, system-ui, sans-serif);
+    --d-radius: var(--heim-radius, 6px); --d-weight: var(--heim-heading-weight, 600);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--d-paper); color: var(--d-ink); font-family: var(--d-body); overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; }
+  .slide { position: absolute; inset: 0; padding: 80px 112px 96px; display: none; flex-direction: column; justify-content: center; }
+  .slide.active { display: flex; }
+  .slide.active > * { animation: rise .45s ease-out both; }
+  .slide.active > :nth-child(2) { animation-delay: .06s; } .slide.active > :nth-child(3) { animation-delay: .12s; } .slide.active > :nth-child(4) { animation-delay: .18s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @media (prefers-reduced-motion: reduce) { .slide.active > * { animation: none; } }
+  h1, h2, h3 { font-family: var(--d-display); font-weight: var(--d-weight); margin: 0; }
+  .kicker { margin: 0 0 18px; font-size: 17px; letter-spacing: .12em; text-transform: uppercase; color: var(--d-accent-ink); font-weight: 600; }
+  h1 { margin-bottom: 26px; font-size: 84px; line-height: 1.03; letter-spacing: -.02em; }
+  h2 { margin-bottom: 30px; font-size: 50px; line-height: 1.1; letter-spacing: -.01em; }
+  h2.big { font-size: 68px; line-height: 1.08; max-width: 1040px; }
+  .lead { margin: 0; max-width: 940px; font-size: 29px; line-height: 1.4; color: var(--d-ink-2); }
+  .points { margin: 0; padding: 0; list-style: none; max-width: 1000px; }
+  .points li { position: relative; padding-left: 36px; margin: 0 0 16px; font-size: 27px; line-height: 1.4; }
+  .points li::before { content: ""; position: absolute; left: 0; top: .7em; width: 18px; height: 3px; background: var(--d-accent); }
+  .points b, .lead b { color: var(--d-ink); }
+  /* Where it stands: one row per item, its state as a tag (agreed, draft, open). */
+  .status { display: grid; gap: 12px; max-width: 1040px; }
+  .status > div { display: grid; grid-template-columns: 150px 1fr; align-items: baseline; gap: 24px; padding: 14px 0; border-top: 1px solid var(--d-line); font-size: 25px; line-height: 1.35; }
+  .tag { justify-self: start; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1.5px solid currentColor; }
+  .tag.agreed { color: var(--d-pos); } .tag.draft { color: var(--d-ink-3); border-style: dashed; } .tag.open { color: var(--d-neg); }
+  /* Options side by side; the recommended one carries data-pick (its label) and the accent. */
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 24px; }
+  .option { position: relative; padding: 30px 28px; background: var(--d-surface); border: 1.5px solid var(--d-line); border-radius: var(--d-radius); }
+  .option h3 { font-size: 30px; margin-bottom: 12px; }
+  .option p { margin: 0 0 10px; font-size: 21px; line-height: 1.4; color: var(--d-ink-2); }
+  .option .cost { margin-top: 16px; font-size: 26px; font-weight: 600; color: var(--d-ink); font-variant-numeric: tabular-nums; }
+  .option[data-pick] { border: 2.5px solid var(--d-accent); }
+  .option[data-pick]::before { content: attr(data-pick); position: absolute; top: -14px; left: 24px; padding: 3px 12px; background: var(--d-accent); color: var(--d-paper); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; border-radius: 999px; }
+  /* A comparison table: criteria down, alternatives across; the best in a row is td.win. */
+  table.compare { border-collapse: collapse; width: 100%; font-size: 22px; }
+  .compare th, .compare td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--d-line); vertical-align: top; line-height: 1.35; }
+  .compare thead th { font-family: var(--d-display); font-size: 25px; font-weight: var(--d-weight); border-bottom: 2px solid var(--d-ink); }
+  .compare tbody th { color: var(--d-ink-3); font-weight: 500; width: 22%; }
+  .compare td.win { color: var(--d-accent-ink); font-weight: 600; }
+  /* Figures: big numbers, and bars drawn from the data (--v is the value over the largest, 0 to 1). */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 32px; }
+  .stat .n { font-family: var(--d-display); font-size: 92px; line-height: 1; font-weight: var(--d-weight); font-variant-numeric: tabular-nums; }
+  .stat .n.accent { color: var(--d-accent-ink); }
+  .stat .l { margin-top: 12px; font-size: 21px; line-height: 1.35; color: var(--d-ink-2); }
+  .bars { display: grid; gap: 16px; max-width: 1040px; }
+  .bar { display: grid; grid-template-columns: 260px 1fr 110px; align-items: center; gap: 20px; font-size: 22px; }
+  .bar .track { height: 30px; background: color-mix(in srgb, var(--d-line) 55%, transparent); border-radius: var(--d-radius); overflow: hidden; }
+  .bar .track i { display: block; height: 100%; width: calc(var(--v) * 100%); background: var(--d-ink-3); border-radius: var(--d-radius); }
+  .slide.active .bar .track i { animation: grow .7s ease-out both; }
+  @keyframes grow { from { width: 0; } }
+  .bar.accent .track i { background: var(--d-accent); }
+  .bar .v { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* Numbered steps: a demo's or a tour's way through. */
+  .steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 14px; max-width: 1040px; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 56px 1fr; gap: 20px; align-items: baseline; font-size: 25px; line-height: 1.4; }
+  .steps li::before { content: counter(s); font-family: var(--d-display); font-size: 34px; font-weight: var(--d-weight); color: var(--d-accent-ink); }
+  .steps li span { display: block; font-size: 20px; color: var(--d-ink-3); }
+  /* The decision asked for: the question, by when, and who decides. */
+  .ask { padding: 40px 44px; background: var(--d-surface); border-left: 6px solid var(--d-accent); border-radius: var(--d-radius); max-width: 1040px; }
+  .ask .q { font-family: var(--d-display); font-size: 44px; line-height: 1.15; font-weight: var(--d-weight); margin: 0 0 24px; }
+  .ask dl { display: grid; grid-template-columns: 140px 1fr; gap: 10px 20px; margin: 0; font-size: 22px; }
+  .ask dt { color: var(--d-ink-3); } .ask dd { margin: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+  .two h3 { font-size: 28px; margin-bottom: 16px; }
+  .two .points li { font-size: 23px; }
+  .neg { color: var(--d-neg); } .pos { color: var(--d-pos); }
+  .source { position: absolute; left: 112px; right: 112px; bottom: 76px; font-size: 15px; color: var(--d-ink-3); }
+  .foot { position: absolute; left: 112px; right: 112px; bottom: 40px; display: flex; justify-content: space-between;
+    font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--d-ink-3); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide" data-title="{{title}}">
+  <p class="kicker">{{kind}}</p>
+  <h1>{{title}}</h1>
+  <p class="lead">[needed: the first slide of the kind's script]</p>
+</section>
+{{slides}}<!-- slides end -->
+
+<!-- The slide parts (README.md, "The parts"), to copy:
+  <ul class="points"><li><b>The point.</b> What follows from it.</li></ul>
+  <div class="status"><div><span class="tag agreed">Agreed</span><span>…</span></div><div><span class="tag draft">Draft</span><span>…</span></div><div><span class="tag open">Open</span><span>…</span></div></div>
+  <div class="options"><div class="option" data-pick="Recommended"><h3>…</h3><p>…</p><p class="cost">…</p></div><div class="option">…</div></div>
+  <table class="compare"><thead><tr><th></th><th>A</th><th>B</th></tr></thead><tbody><tr><th>Criterion</th><td class="win">…</td><td>…</td></tr></tbody></table>
+  <div class="stats"><div class="stat"><div class="n accent">610</div><div class="l">…</div></div></div>
+  <div class="bars"><div class="bar accent" style="--v:1"><span>…</span><span class="track"><i></i></span><span class="v">720</span></div></div>
+  <ol class="steps"><li><div>…<span>…</span></div></li></ol>
+  <div class="ask"><p class="q">…?</p><dl><dt>By</dt><dd>…</dd><dt>Who</dt><dd>…</dd></dl></div>
+  <div class="two"><div><h3>…</h3><ul class="points">…</ul></div><div>…</div></div>
+  <p class="source">Source: … · read …</p>
+  <div class="wire"><div class="frame"><div class="row"><div class="box" style="--w:2"><b class="no">1</b><span class="cap">Map</span><i></i><i></i></div><div class="box"><span class="cap">List</span><i></i></div></div></div><ol class="notes"><li value="1">…</li></ol></div>
+  The wireframe (a sketch: boxes, grey lines for text, numbered notes) has its styles in presentation.py, which adds them to a deck that draws one.
+  A slide that opens a document's part: <section class="slide" data-title="…" data-doc="<file>.md">. -->
+
+</div>
+
+<!-- The material the deck is drawn from, shown under it on the folder's Overview page in the glass (open-glass 3.25 AC8). -->
+<template id="heim-material"></template>
+
+<script>
+(function () {
+  var stage = document.getElementById("stage");
+  var slides = [].slice.call(document.querySelectorAll(".slide"));
+  var total = slides.length, cur = 0;
+  slides.forEach(function (s, i) {
+    if (i === 0) return;
+    var f = document.createElement("div"); f.className = "foot";
+    f.innerHTML = "<span>" + document.title + "</span><span>" + (i + 1) + " / " + total + "</span>";
+    s.appendChild(f);
+  });
+  function render() {
+    slides.forEach(function (s, i) { s.classList.toggle("active", i === cur); });
+    if (location.hash !== "#" + (cur + 1)) history.replaceState(null, "", "#" + (cur + 1));
+  }
+  function go(i) { cur = Math.max(0, Math.min(total - 1, i)); render(); }
+  function fit() { var k = Math.min(innerWidth / 1280, innerHeight / 720); stage.style.transform = "translate(-50%,-50%) scale(" + k + ")"; }
+  addEventListener("resize", fit); fit();
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Home") go(0); else if (e.key === "End") go(total - 1);
+  });
+  stage.addEventListener("click", function (e) { go(e.clientX > innerWidth / 2 ? cur + 1 : cur - 1); });
+  var x0 = null;
+  document.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) go(dx < 0 ? cur + 1 : cur - 1); x0 = null;
+  }, { passive: true });
+  addEventListener("hashchange", function () {
+    var h = parseInt(location.hash.slice(1), 10); if (h >= 1 && h <= total && h - 1 !== cur) { cur = h - 1; render(); }
+  });
+  var h = parseInt((location.hash || "").slice(1), 10); if (h >= 1 && h <= total) cur = h - 1;
+  render();
+})();
+</script>
+</body>
+</html>

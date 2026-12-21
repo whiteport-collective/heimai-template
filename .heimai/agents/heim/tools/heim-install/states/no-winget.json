@@ -1,0 +1,39 @@
+{
+  "preset": "no-winget",
+  "about": "A clean Windows computer without winget (an old Windows 10): the script stops at the programs and says how to get it.",
+  "os": "windows",
+  "dev_root": "C:/heim",
+  "language": "en",
+  "person_name": "Alex Berg",
+  "permissions": false,
+  "programs": {
+    "git": false,
+    "gh": false,
+    "pyyaml": false
+  },
+  "package_manager": false,
+  "bitwarden": {
+    "installed": false
+  },
+  "github": {
+    "account": null
+  },
+  "gh_auth": null,
+  "git": {
+    "ready": false
+  },
+  "heim": {
+    "repo": false,
+    "cloned": false,
+    "written": false
+  },
+  "glass": {
+    "app": false
+  },
+  "person": {
+    "bitwarden": "use"
+  },
+  "memory": {},
+  "ran": [],
+  "fail": {}
+}

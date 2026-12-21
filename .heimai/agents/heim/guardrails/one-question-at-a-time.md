@@ -3,7 +3,8 @@ name: one-question-at-a-time
 source: heim
 applies_to: every conversation that draws out what a person knows (a brief, an impact map, an intake, a review)
 used_by: [saga, freya, idun]
-decided: 2026-11-10 (skill review); in WDS since 2026-09
+decided: Mårten, 2026-11-10 (skill review); followed since 2026-09
+version: 0.1.0
 ---
 
 # One question at a time

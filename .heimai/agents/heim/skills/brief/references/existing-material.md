@@ -18,4 +18,4 @@ Read it when the person has anything already: a pitch, notes, a website, an old 
 - Never ask a question the material already answers. If the answer is there but old, ask whether it still holds, not what it is.
 - Write down where each confirmed point came from (the document, or "the person, today"), in the document's sources or beside the point.
 - No judgment about what exists or is missing.
-- A recording is material like any other; private moments in it are left out.
+- A recording is material like any other; private moments in it are left out (the guardrail [recording](../../../guardrails/recording.md)).

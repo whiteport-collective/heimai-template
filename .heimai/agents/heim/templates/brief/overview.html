@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{project}}</title>
+<!-- The brief's overview: the deck the glass shows on top of the folder (open-glass 3.25; view.yaml names it).
+     One slide per brief document, each naming its file in data-doc, so the deck and the tabs move together (3.25 AC7).
+     Written from `overview-script.md` beside it: change the script first, then rebuild this deck from it. Written by Heim's brief tool; a slide for a new document is added before the "slides end" mark.
+     Restyle it in the project's own design system when it has one. -->
+<style>
+  :root { --paper: #f6f4ef; --ink: #16181a; --muted: #6b6f73; --accent: #b8892e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink);
+    font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; }
+  .slide { position: absolute; inset: 0; padding: 88px 112px; display: none; flex-direction: column; justify-content: center; }
+  .slide.active { display: flex; }
+  .kicker { margin: 0 0 20px; font-size: 18px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { margin: 0 0 28px; font-size: 88px; line-height: 1.02; letter-spacing: -.02em; }
+  h2 { margin: 0 0 32px; font-size: 52px; line-height: 1.1; letter-spacing: -.01em; }
+  .lead { margin: 0; max-width: 900px; font-size: 30px; line-height: 1.4; color: var(--muted); }
+  ul { margin: 0; padding: 0; list-style: none; max-width: 980px; }
+  li { position: relative; padding-left: 36px; margin: 0 0 18px; font-size: 28px; line-height: 1.4; }
+  li::before { content: ""; position: absolute; left: 0; top: .7em; width: 18px; height: 3px; background: var(--accent); }
+  .foot { position: absolute; left: 112px; right: 112px; bottom: 44px; display: flex; justify-content: space-between;
+    font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section class="slide" data-title="{{project}}">
+  <p class="kicker">Brief</p>
+  <h1>{{project}}</h1>
+  <p class="lead">[needed: what the project is about, in one sentence]</p>
+</section>
+{{slides}}<!-- slides end -->
+
+</div>
+
+<!-- The material the deck is drawn from, shown under it on the folder's Overview page in the glass (3.25 AC8). -->
+<template id="heim-material"></template>
+
+<script>
+(function () {
+  var stage = document.getElementById("stage");
+  var slides = [].slice.call(document.querySelectorAll(".slide"));
+  var total = slides.length, cur = 0;
+  slides.forEach(function (s, i) {
+    if (i === 0) return;
+    var f = document.createElement("div"); f.className = "foot";
+    f.innerHTML = "<span>" + document.title + "</span><span>" + (i + 1) + " / " + total + "</span>";
+    s.appendChild(f);
+  });
+  function render() {
+    slides.forEach(function (s, i) { s.classList.toggle("active", i === cur); });
+    if (location.hash !== "#" + (cur + 1)) history.replaceState(null, "", "#" + (cur + 1));
+  }
+  function go(i) { cur = Math.max(0, Math.min(total - 1, i)); render(); }
+  function fit() { var k = Math.min(innerWidth / 1280, innerHeight / 720); stage.style.transform = "translate(-50%,-50%) scale(" + k + ")"; }
+  addEventListener("resize", fit); fit();
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur - 1); }
+    else if (e.key === "Home") go(0); else if (e.key === "End") go(total - 1);
+  });
+  stage.addEventListener("click", function (e) { go(e.clientX > innerWidth / 2 ? cur + 1 : cur - 1); });
+  var x0 = null;
+  document.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) go(dx < 0 ? cur + 1 : cur - 1); x0 = null;
+  }, { passive: true });
+  addEventListener("hashchange", function () {
+    var h = parseInt(location.hash.slice(1), 10); if (h >= 1 && h <= total && h - 1 !== cur) { cur = h - 1; render(); }
+  });
+  var h = parseInt((location.hash || "").slice(1), 10); if (h >= 1 && h <= total) cur = h - 1;
+  render();
+})();
+</script>
+</body>
+</html>

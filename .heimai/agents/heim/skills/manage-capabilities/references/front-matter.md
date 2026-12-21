@@ -13,11 +13,38 @@ description: <who, in one or two sentences>
 version: 0.1.0
 copied_from: <repo>, <path> (<date>), <how it was changed>    # only for something taken from elsewhere
 skills: [brief, impact-map, project-setup]
+workers: [develop-now]           # workers the agent calls directly; optional
 guardrails: [one-question-at-a-time, confirm-before-writing]
 apps: []
 ```
 
 Subagents and references lie beside the persona, in `agents/<name>/`. A subagent has `name`, `source`, `used_by`, `skills`, `version`.
+
+## Versions
+
+Every persona, worker, skill, tool, app and guardrail carries `version:` (Mårten, 2026-12-15, translated: "Do we have versions on all agentic assets, so we can keep track of which are out of date?"). It starts at `0.1.0` and is bumped in the same change as the object: patch for a fix, minor for something new, major for a change that breaks a Heim already using it (as a feature's `feature.yaml`). A template or a dependency carries none: its file's hash in the Heim's `.source` tells a changed one.
+
+- `capability-lint` reports an object without it (`version-missing`: an error in Heim's own source, a warning in a Heim's own).
+- `rule-check` reports an object a change touched whose `version:` the change did not bump (`version-unbumped`).
+- `heim-sync status` lists each object in a Heim's copy whose version differs from the source's (Behind the source).
+
+## Worker: `workers/<name>/worker.md`
+
+A worker is a specialized domain agent with no why of its own, which any agent may call: a persona or a skill names it in `workers:`.
+
+```yaml
+worker: develop-now             # the folder's name
+model: opus                     # the cheapest model that passed its test (the model ladder)
+max_turns: 40                   # a ceiling on its steps; a worker on an expensive model has one; optional otherwise
+tools: [read, edit, write, shell, git, proof-film]   # Heim tools, and the host's own read, edit, write, shell, git
+skills: [handover]              # the skills it uses; optional
+test: <what passing means>      # the answer key is test.md
+used_by: [idun]                 # agents
+needs: <what it runs on>
+version: 0.1.0                  # Versions, above
+```
+
+Beside `worker.md`: `prompt.md` (its fixed prompt), `order.md` (its order form: the fields it can handle, each with `what`, `required` and its limits with their source and date; the shape is in [worker-scaffold](../../../tools/worker-scaffold/tool.md)), `test.md` (what counts as failing) and `references/examples.md` (examples, never taken from a capability test). Made by `worker.py new` from `templates/worker/` (the [create-worker](../../create-worker/SKILL.md) skill). `capability-lint` checks the keys, the three files and that `order.md` parses.
 
 ## Skill: `skills/<name>/SKILL.md`
 
@@ -30,6 +57,7 @@ used_by: [saga]                  # every agent that uses it
 version: 0.1.0
 copied_from: <repo>, <path> (<date>), <how it was changed>
 tools: [heim/brief, heim/project-log]
+workers: []                     # workers the skill calls; optional
 templates: [heim/brief]
 guardrails: [heim/one-question-at-a-time]
 replaces: [product-brief]        # older names it answers to
@@ -50,6 +78,16 @@ status: specified                # only while the tool is a specification, not y
 
 The script lies beside `tool.md`. A tool finds a Heim's folders through `heim-floor`, never by a fixed path.
 
+## A Heim's own capability: `offer:`
+
+A skill, tool or worker in a Heim's own source (`agents/local/` or `own_source:`) carries the person's answer to whether it is offered to every Heim, so it is asked once ([contribute.md](contribute.md)):
+
+```yaml
+offer: own                       # own (stays here; a comment says why), later, or the pull request's address
+```
+
+rule-check reports a new one without it (`offer-unasked`). The key is taken out when the capability goes to HeimAI.
+
 ## Template: `templates/<name>` or `templates/<name>/`
 
 No front matter of its own: a template is content that is copied, and its own front matter, if any, belongs to the copy. Who uses it is read from the skills that list it in `templates:`.
@@ -58,7 +96,7 @@ No front matter of its own: a template is content that is copied, and its own fr
 
 `name`, `source`, `used_by`, `version`, and how it is started (`start:`, `url:`). An app is something the person opens and works in; a program a tool calls is a dependency.
 
-**Customizable** (story 5.11): an app a Heim may make its own lists its points, `customizable: [settings, theme, texts, plugins]` (any of the four), and, only when it reads a copy of its own files from the customization, `forkable: [static/]`. The app reads `agents/heim/customizations/apps/<name>/` at start and runs unchanged without it; heim-sync stops on a file there that is none of the declared points. The points' files are `settings.yaml`, `theme.css` with `assets/`, `texts/<lang>.json` and `plugins/<plugin>/`. The app's `app.md` has a section *Customizing it* with the keys, the slots and *Changes to the contract*: a key or slot is removed only with a line there. Viska Studio, an app in HeimAI's development, is the first example; it is not released yet.
+**Customizable** (story 5.11): an app a Heim may make its own lists its points, `customizable: [settings, theme, texts, plugins]` (any of the four), and, only when it reads a copy of its own files from the customization, `forkable: [static/]`. The app reads `agents/heim/customizations/apps/<name>/` at start and runs unchanged without it; heim-sync stops on a file there that is none of the declared points. The points' files are `settings.yaml`, `theme.css` with `assets/`, `texts/<lang>.json` and `plugins/<plugin>/`. The app's `app.md` has a section *Customizing it* with the keys, the slots and *Changes to the contract*: a key or slot is removed only with a line there. [viska-studio](../../../apps/viska-studio/app.md#customizing-it) is the example.
 
 ## Automation: `automations/<name>/`
 

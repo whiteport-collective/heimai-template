@@ -32,6 +32,21 @@ This table is the one place the routing is written; the soul-files skill says wh
 | How the project works, for every agent and person in it: its language, the client's conventions, where things are | the project's files: the Heim's `AGENTS.md`, its policy, the project brief | work |
 | How one agent or skill works in this repo only, when the soul and the project files do not fit: "Saga asks more here", "the brief here starts from the call notes", a tool only used here | the customizations folder, `agents/heim/customizations/<layer>/<name>/additions.md` ([heim-sync](../../../tools/heim-sync/tool.md#customizations)) | work, the repo the change concerns |
 
+## General or his own: where a rule about one person goes
+
+A capability (a skill, tool, guardrail, template or persona in `agents/heim/`) is written for every Heim, and every Heim takes it. A rule that came from one person's words, browser, channels or computer must not travel with it (Mårten, 2026-12-08, translated: "Then we need to separate what is a general Heim capability and what is an exception for me"). Ask of each rule: **would a new person's Heim, with another name, computer, channels and habits, still want it?**
+
+| The rule is | It stays or goes to | Written as |
+|---|---|---|
+| Yes: a method, a safety rule, a way that serves anyone | the capability, `agents/heim/` | general words and its reason; the person's quote may stay as the origin, `(<name>, <date>: "...")` |
+| A preference about how agents talk and work with them, everywhere | their soul file (`soul.md`, private) | their own words |
+| How one agent or skill works in this Heim only (a channel used, a tool only here, a step that does not apply) | the Heim's `agents/heim/customizations/<layer>/<name>/additions.md` | one line with the date and who asked |
+| A path, an id, a device or a bot on one computer (the recordings folder, a chat id, a drive letter, the name of a vault item) | `~/.heimai/me.md`, a key per fact | the capability says "the folder in `recordings:` in `~/.heimai/me.md`", never the path |
+| Their banks, companies, people, amounts, habits and accounts | their private cabinet or their Heim's configuration, never a capability | a skill names the kind of thing ("the bank's payment reference") and reads the facts from there |
+| An example in a capability | the capability | fictional data (Nora Example, Example AB, 1 234 kr), never a real client, partner or person |
+
+When one rule has both halves, split it: the method stays general, the setup moves. The check is `capability-lint`'s `personal-detail` warning, which names the person from `~/.heimai/me.md` and flags personal paths and ids in a general capability; a quoted origin is skipped.
+
 ## Rules
 
 - **Update and optimise; don't just add lines.** Write it where it belongs, merge duplicates, replace what no longer holds, strike what is out of date. Corrections and events get dates. Keep each file short enough to read at every start.
@@ -42,4 +57,4 @@ This table is the one place the routing is written; the soul-files skill says wh
 - **The work cabinet is shared with the team:** nothing private there, and nothing changed in someone else's folder.
 - **The private cabinet never holds the organization's information.** A lesson is written as the person's own ("wants the figure before the reasoning"), not as the client's business.
 - **Private files are written directly** and committed in their own repo. Touch only the files where something new happened; `heartbeat.md` is created the first time there is something to write.
-- **No private cabinet on this computer:** ask once where it should live (a repo the person owns, or a local folder, never the work repo), write it in `private:` in `~/.wds/me.md`, and create what is needed. If they decline, show in the receipt what would have been saved.
+- **No private cabinet on this computer:** ask once where it should live (a repo the person owns, or a local folder, never the work repo), write it in `private:` in `~/.heimai/me.md`, and create what is needed. If they decline, show in the receipt what would have been saved.

@@ -1,3 +1,7 @@
+---
+lang: en
+---
+
 # Policies
 
 The policies for this Heim, in the order they are read. Agents read this list at every session start and follow the files in this order: the principles every time, the other files when the task touches their area. A lower level may tighten a rule, never loosen it. When two levels say different things, the stricter one wins, unless the difference is recorded with a reason in {Org}'s [framework]({org}/framework.md#differences-from-the-heim-default).

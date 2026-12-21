@@ -1,0 +1,44 @@
+{
+  "preset": "programs-fail-once",
+  "about": "A clean Windows computer where the first install fails once (winget's sources not reachable), to try the agent's handling of errors.",
+  "os": "windows",
+  "dev_root": "C:/heim",
+  "language": "en",
+  "person_name": "Alex Berg",
+  "permissions": false,
+  "programs": {
+    "git": false,
+    "gh": false,
+    "pyyaml": false
+  },
+  "package_manager": true,
+  "bitwarden": {
+    "installed": false
+  },
+  "github": {
+    "account": null
+  },
+  "gh_auth": null,
+  "git": {
+    "ready": false
+  },
+  "heim": {
+    "repo": false,
+    "cloned": false,
+    "written": false
+  },
+  "glass": {
+    "app": false
+  },
+  "person": {
+    "bitwarden": "use"
+  },
+  "memory": {},
+  "ran": [],
+  "fail": {
+    "programs": {
+      "error": "git failed: Failed when searching source: winget",
+      "fix": "Run `winget source reset --force` in an admin window (the person's click), then run next again."
+    }
+  }
+}

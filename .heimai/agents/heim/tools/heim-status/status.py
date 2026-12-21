@@ -21,7 +21,7 @@ try:
 except ImportError:
     handovers = None
 
-LAYERS = ("agents", "skills", "tools", "templates", "apps", "automations", "dependencies", "guardrails")
+LAYERS = ("agents", "workers", "skills", "tools", "templates", "apps", "automations", "dependencies", "guardrails")
 
 
 def as_list(v) -> list:

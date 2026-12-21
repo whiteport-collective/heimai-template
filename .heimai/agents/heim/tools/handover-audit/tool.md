@@ -1,7 +1,7 @@
 ---
 tool: handover-audit
 used_by: [idun]
-skills: []
+skills: [storage-audit]
 tools: [heim-floor]
 needs: Python 3.10+
 version: 0.1.0
@@ -9,7 +9,7 @@ version: 0.1.0
 
 # handover-audit
 
-Lists a Heim's handovers by status and age and flags the threads that stopped, as the list the storage audit (not released yet) reasons over. The sessions folder is found through the floor plan ([heim-floor](../heim-floor/tool.md)). It reads the English and the older Swedish keys alike (`open`/`öppen`, `taken`/`tagen`, `done`/`klar`, `taken_by`/`tagen_av`, `from`/`från`, `to`/`till`) and the session files marked `active`. Reads only; it moves nothing.
+Lists a Heim's handovers by status and age and flags the threads that stopped, as the list the [storage audit](../../skills/storage-audit/SKILL.md) reasons over. The sessions folder is found through the floor plan ([heim-floor](../heim-floor/tool.md)). It reads the English and the older Swedish keys alike (`open`/`öppen`, `taken`/`tagen`, `done`/`klar`, `taken_by`/`tagen_av`, `from`/`från`, `to`/`till`) and the session files marked `active`. Reads only; it moves nothing.
 
 ## Commands
 
@@ -37,6 +37,6 @@ The personal-part check is deliberately light: mentioning the idea of a personal
 
 Per status, newest first: the time, the age in days, user and agent folder, and the summary from the file name; then the findings. `--json` gives `{"schema": "heim-handover-audit/1", "heim", "sessions", "handovers": [{"path", "stamp", "user", "agent", "summary", "status", "session", "from", "to", "taken_by", "continues", "age_hours"}], "findings": [{"kind", "path", "stamp", "detail"}]}`. `heim-status` uses the same reading for its list of handovers not done.
 
-Not done yet: checking, per session, that the work part exists in every repo the session touched and the personal part in the person's own Heim; that needs the list of the person's Heims, and the skill does it by reading. Tried on 2026-11-19 on a Heim with 67 handovers (6 findings) and on a scratch Heim.
+Not done yet: checking, per session, that the work part exists in every repo the session touched and the personal part in the person's own Heim; that needs the list of the person's Heims, and the skill does it by reading. Tried on 2026-11-19 on HeimAI-Dev (67 handovers, 6 findings) and on a scratch Heim.
 
 Exit codes: 0 listed, 2 no Heim or no sessions folder.

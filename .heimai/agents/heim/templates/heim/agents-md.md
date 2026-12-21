@@ -1,12 +1,12 @@
 # {{name}}: instructions for all AI agents
 
-Applies to every agent working in this Heim: Claude, Copilot, Codex and others. The files for each tool (`CLAUDE.md`, `.claude/`, `.github/`, `.agents/`) only point here and into `agents/`; nothing else goes in them.
+Applies to every agent working in this Heim: Claude, Copilot, Codex and others. The files for each tool (`CLAUDE.md`, `.claude/`, `.github/`, `.agents/`) only point here and into `.heimai/agents/`; nothing else goes in them.
 
 {{description}}
 
 ## Where things are
 
-`heim.yaml` is the floor plan: it says where every folder lies, which agents are woken and what the Heim inherits. Find folders through it, never by a fixed path.
+`.heimai/heimai.yaml` is the floor plan: it says where every folder lies, which agents are woken and what the Heim inherits. Find folders through it, never by a fixed path.
 
 ## Sessions
 
@@ -15,7 +15,7 @@ Applies to every agent working in this Heim: Claude, Copilot, Codex and others. 
 
 ## Agents
 
-The agents woken in this Heim. Their content lies in `agents/<source>/agents/<name>/`; Idun keeps this table.
+The agents woken in this Heim. Their content lies in `.heimai/agents/<source>/agents/<name>/`; Idun keeps this table.
 
 | Agent | Source | Owns | Start |
 |---|---|---|---|

@@ -2,169 +2,534 @@
 # The Heim's changes to it go in agents/heim/customizations/ (never touched by the sync): the same path replaces, additions.md adds.
 # What only this Heim has goes in agents/local/; changes for every Heim go upstream as a pull request.
 generated_by: heim-sync
-source: HeimAI@bed13bb agents/heim
+source: HeimAI@3976812 agents/heim
 name: heim
 repo: HeimAI
 path: agents/heim
-commit: bed13bb
-branch: main
-version: agents-v0.1.0
-synced: '2026-11-25'
+commit: '3976812'
+version: agents-v0.4.1
+synced: '2026-12-21'
 objects:
   agents:
   - idun
   - saga
+  workers:
+  - deep-reviewer
+  - develop-now
+  - drive-rescuer
+  - heim-upgrader
+  - material-reader
+  - material-sorter
+  - meeting-reporter
+  - page-reader
+  - start-page
+  - step-finder
+  - text-checker
+  - web-researcher
   skills:
+  - bitwarden
   - brief
+  - build
+  - create-worker
+  - document-scan
+  - folder-presentation
+  - glass-app
+  - governance
   - handover
   - impact-map
+  - lighthouse
   - manage-capabilities
   - onboarding
+  - open-glass
   - project-setup
+  - queue-sweep
+  - record-anything
+  - show-logins
   - soul-files
+  - storage-audit
+  - tutorial-anything
+  - ux-scenarios
   tools:
+  - airlock
+  - aivss-score
+  - bitwarden
+  - branch-sweep
   - brief
+  - brief-pdf
+  - browser-check
   - capability-catalog
   - capability-lint
+  - chain
+  - decide
+  - deploy
+  - docs-to-md
+  - document-scan
   - github
+  - glass-move
+  - governance-diff
+  - governance-finalize
+  - governance-init
   - handover
   - handover-audit
   - heim-floor
+  - heim-install
   - heim-scaffold
   - heim-setup
   - heim-status
   - heim-sync
+  - heimapp
+  - image-to-glass
   - impact-map
+  - keys
+  - lighthouse
+  - live-check
+  - logins
   - machine
+  - material-dedupe
+  - meeting-live
+  - open-glass
+  - paperclip
+  - presentation
   - project-log
   - project-scaffold
+  - proof-film
+  - r2-setup
+  - rule-check
+  - scenario-index
+  - screen-steps
   - session-start
+  - site-to-md
+  - sketch-preview
   - source-import
+  - test-run
+  - thread
+  - vscode-browser
   - watchdog
+  - worker-scaffold
   templates:
   - brief
+  - content/states
+  - governance
+  - guide
   - handover
   - heim
   - ideas
   - impact-map
+  - meeting-report
   - project
+  - scenario
+  - thread
+  - worker
   guardrails:
+  - approval-gate
+  - approved-spec-before-build
   - confirm-before-writing
   - content-not-form
   - document-before-development
+  - done-means-live
+  - governance
   - idun-mandate
   - inventory-before-work
   - material-before-questions
   - memory
   - needs-not-solutions
   - one-question-at-a-time
+  - page-checks
   - proposals-are-marked
+  - recording
+  - scripted-install
   - visual-authority
   dependencies:
+  - freya
   - idun
+  - mimir
   - saga
 files:
-  agents/idun/persona.md: 9365124816b2f872
-  agents/idun/subagents/capability-review.md: eb0ef3db9957ed26
-  agents/saga/persona.md: a83e3131729aec35
-  dependencies/idun.md: 94408fdbb01327a2
-  dependencies/saga.md: c592eaca642434f2
-  guardrails/confirm-before-writing.md: f5c6c3519258b296
-  guardrails/content-not-form.md: a7118de6da249015
-  guardrails/document-before-development.md: 2d19f5d1597636bd
-  guardrails/idun-mandate.md: a87121216458a47d
-  guardrails/inventory-before-work.md: c016e35f43168be9
-  guardrails/material-before-questions.md: 7ac0c5a8cb2139d9
-  guardrails/memory.md: 6d47e6ed207b8643
-  guardrails/needs-not-solutions.md: 0a25e6d0603d13ff
-  guardrails/one-question-at-a-time.md: bcf71c0982808107
-  guardrails/proposals-are-marked.md: cfa01105450b1d4c
-  guardrails/visual-authority.md: fdbfcfc10597de5e
-  skills/brief/SKILL.md: 007604b8360c77e2
-  skills/brief/references/content-and-seo.md: 458dc8e986f9072e
+  agents/idun/persona.md: 7834db6cabf499f9
+  agents/idun/subagents/capability-review.md: 1235561e681c78d8
+  agents/saga/persona.md: aa241fed9db076f2
+  dependencies/freya.md: bd049d674f5be27a
+  dependencies/idun.md: 2dc8acc0400b36ad
+  dependencies/mimir.md: e818dc0007130f8a
+  dependencies/saga.md: eebd86813dc510d6
+  guardrails/approval-gate.md: 87dedf71db086dc9
+  guardrails/approved-spec-before-build.md: 5e9573e96894d147
+  guardrails/confirm-before-writing.md: fee03266e864cc6b
+  guardrails/content-not-form.md: 162a73dfe90007e6
+  guardrails/document-before-development.md: c7f3800210c9481b
+  guardrails/done-means-live.md: 51d872ad7ec4ad48
+  guardrails/governance.md: f38cc0f372bc80c8
+  guardrails/idun-mandate.md: cbdecfb581358760
+  guardrails/inventory-before-work.md: e12404e2841c9513
+  guardrails/material-before-questions.md: 3ce78eb209b7cd18
+  guardrails/memory.md: 3f337ae4886a4d3b
+  guardrails/needs-not-solutions.md: 788b63a084bd939a
+  guardrails/one-question-at-a-time.md: 0b8e2ccc49040009
+  guardrails/page-checks.md: 2d0d87e42bb8f4c1
+  guardrails/proposals-are-marked.md: 3d268c7ffb90abd9
+  guardrails/recording.md: 6022ba75a1be6da4
+  guardrails/scripted-install.md: bbfebe6edc5220db
+  guardrails/visual-authority.md: a615194224b3ac33
+  skills/bitwarden/SKILL.md: e8f3560de210510d
+  skills/brief/SKILL.md: 297f7c35bd45de80
+  skills/brief/references/content-and-seo.md: e2607ce6acfca6d5
+  skills/brief/references/design-system.md: 210052ebef0a736f
   skills/brief/references/discovery.md: a3d979ba05c520ca
-  skills/brief/references/existing-material.md: 750a284e9a7c62f3
-  skills/brief/references/visual-direction.md: 4547c08fc6f4920b
-  skills/handover/SKILL.md: 1f914fcec05a73da
-  skills/handover/references/gc-findings.md: 8b2eea3614e88e3d
-  skills/handover/references/soul-review.md: 64730ea4072cd528
-  skills/impact-map/SKILL.md: 1c729a8d53be8123
-  skills/impact-map/references/method.md: f180bbbaa1656568
-  skills/manage-capabilities/SKILL.md: 439456834dd25866
-  skills/manage-capabilities/references/front-matter.md: 38aa09a601b2f349
-  skills/manage-capabilities/references/tool-design.md: 76902aa4fb4b7eca
-  skills/onboarding/SKILL.md: 87c6543675ec7cea
-  skills/onboarding/references/add-person.md: 6cfbb4dd68cdce54
-  skills/onboarding/references/business.md: 42845c3caa551776
-  skills/onboarding/references/new-computer.md: 654862e0f51eb0d9
+  skills/brief/references/existing-material.md: d8d2b89bbd5336a8
+  skills/build/SKILL.md: 633db6c30fc3c7f2
+  skills/create-worker/SKILL.md: b3574605877c8396
+  skills/document-scan/SKILL.md: 41014a876eab5d94
+  skills/folder-presentation/SKILL.md: 70db91f6022f6491
+  skills/glass-app/SKILL.md: a0f1863d08e4aff7
+  skills/governance/SKILL.md: c826f5e4f1b1339c
+  skills/governance/references/adoption-levels.md: 544334d787a39b43
+  skills/governance/references/dialog-steps.md: 8c290954fdb3a37e
+  skills/governance/references/full-set.md: f22c777131856ba7
+  skills/governance/references/regulation.md: 28f6fdc24536fe13
+  skills/handover/SKILL.md: eda465b38058d0bd
+  skills/handover/references/gc-findings.md: 342024de39811bd4
+  skills/handover/references/now-flag.md: 00f347d68e7c1966
+  skills/handover/references/soul-review.md: fddf6427f29d9e4f
+  skills/impact-map/SKILL.md: a82448f03a4dcb09
+  skills/impact-map/references/method.md: 73d2e390cb218cbb
+  skills/lighthouse/SKILL.md: fd679ed6d5137f1a
+  skills/manage-capabilities/SKILL.md: 2f913731ca5b87d2
+  skills/manage-capabilities/references/contribute.md: cfa8c657e88148c2
+  skills/manage-capabilities/references/front-matter.md: 3a959aa7b7f4e6a9
+  skills/manage-capabilities/references/tool-design.md: b3c008ecf483b5a0
+  skills/onboarding/SKILL.md: 426723517e11fc56
+  skills/onboarding/references/add-person.md: 6659b223631ed188
+  skills/onboarding/references/business.md: 39a5d93f55ba0e04
+  skills/onboarding/references/first-install.md: 965fdea653891e2d
+  skills/onboarding/references/new-computer.md: 3a247d7eb3dccdd4
   skills/onboarding/references/soul-interview.md: 1687a194f6ce3358
-  skills/project-setup/SKILL.md: f52e7884d6a7ae7a
-  skills/soul-files/SKILL.md: 1b0ace347c4cbb25
-  skills/soul-files/references/sources.md: 39a001be010678ed
-  templates/brief/01-brief.md: dea164311a2bf0f2
-  templates/brief/10-content-language.md: 86935e296e0ef3d1
-  templates/brief/11-visual-direction.md: 3a108cb42b105704
-  templates/brief/20-platform-requirements.md: e5823537b9e1a2d8
-  templates/brief/21-keyword-analysis.md: 65f673ad76677164
-  templates/brief/brand-tone-of-voice.md: 31f23bcb3dcddc58
-  templates/brief/brand-visual-direction.md: 2ac1437bf17fe13c
-  templates/brief/highlights.yaml: 3c644253850a1b52
-  templates/brief/presentation.md: 000c735f416944ab
+  skills/open-glass/SKILL.md: b5af5d87bcfc2f5d
+  skills/project-setup/SKILL.md: 21b4134c881ea1ea
+  skills/queue-sweep/SKILL.md: f61ce453554f4df4
+  skills/record-anything/SKILL.md: 4ef3eced82fbb7e3
+  skills/show-logins/SKILL.md: 6e046d6c162933be
+  skills/soul-files/SKILL.md: cb8a6a28ad7a4d19
+  skills/soul-files/references/sources.md: acce126f4b9c70f2
+  skills/storage-audit/SKILL.md: cd9875990719e672
+  skills/tutorial-anything/SKILL.md: 0f6b674ae83ae7a0
+  skills/ux-scenarios/SKILL.md: 9ed971baa6e08b3c
+  structures.md: 3f4c93526b295c1c
+  templates/brief/brand-tone-of-voice.md: e3bf7e49894f3593
+  templates/brief/brand-visual-identity.md: 15a9056a9af73d55
+  templates/brief/brief.md: 1a0bf243ce11ee2f
+  templates/brief/design-system.md: 603f1cfdea504202
+  templates/brief/inputs/sources.md: ab4362dfa9ffc5f4
+  templates/brief/keyword-analysis.md: cdb2e160e6a3544c
+  templates/brief/lang/sv.txt: 419d0784501ac342
+  templates/brief/marketing.md: 83dfc38c542a1848
+  templates/brief/overview-script.md: b86ef3b8f0717951
+  templates/brief/overview.html: b429140a3a257726
+  templates/brief/solution.md: fd04ec20cb480b2f
+  templates/brief/term-sheet.md: 89215981756fbda2
+  templates/brief/view.yaml: fb0531ba6bdfb180
+  templates/content/states.md: 31be6c4fbfa2ea4f
+  templates/governance/access.md: 3223ec6f72436016
+  templates/governance/agents.md: 5fe3f9e78f5ee646
+  templates/governance/data.md: a94e57880816b318
+  templates/governance/framework.md: 7a445b9a1b626319
+  templates/governance/incidents.md: 6b8bb13a245f0f22
+  templates/governance/principles.md: 6a1bd4cef84d43ea
+  templates/governance/risk.md: d853223c07d91f48
+  templates/governance/tools.md: 4612fbe4210616e1
+  templates/governance/transparency.md: d20e2c7352f6ed9e
+  templates/guide.md: f3f2161e9f79a765
   templates/handover/customization.md: d348521aef1f421b
   templates/handover/personal.md: 6117d8cb60da119c
-  templates/handover/session-lines.md: 8e27299256c10a45
-  templates/handover/session.md: 90140814d80dcd07
+  templates/handover/session-lines.md: d639eaa7ae9b8018
+  templates/handover/session.md: 86295fee01144b14
+  templates/handover/vibe.md: 701c9976b3bde963
   templates/handover/work.md: 6c7b9be90aaf5b07
-  templates/heim/agents-md.md: 75cf11c41766dd38
+  templates/heim/agents-md.md: 5ba95bc4d35292b9
   templates/heim/claude-md.md: 336cc4fbf19beaad
   templates/heim/decisions.md: 52d5aabe70514dfd
+  templates/heim/gitattributes.txt: fa56664940a36d0d
   templates/heim/gitignore.txt: 587a4dd597379989
-  templates/heim/governance-compliance/policies.md: 5fa44d6423be0e98
-  templates/heim/heim.yaml: cb039990e67ccb22
+  templates/heim/governance-compliance/policies.md: d07f87eeab0dbb17
+  templates/heim/heimai.yaml: e4f16a50fa242531
   templates/heim/inbox.md: 3d5bacbd57c95d30
-  templates/heim/me.md: ab024eb5caab02e0
+  templates/heim/me.md: 31e5387800979808
   templates/heim/people-access-map.md: fc00eacd317876dc
   templates/heim/repo-access-map.md: 86a18ef9b737a0cd
   templates/heim/sessions-readme.md: 5ce0c31e359205ac
+  templates/heim/sub-heimai-own.yaml: a3108ed95455a3be
+  templates/heim/sub-heimai.yaml: 27eac43489c27601
   templates/heim/users/README.md: ea44b15c533c5249
   templates/heim/users/_template/objectives.md: 75be5c6272429637
   templates/heim/users/_template/soul.md: 14d5642d3c0656ab
   templates/heim/users/_template/user.md: b485ab26aad58682
   templates/ideas.md: bc0f2ad967825ccc
-  templates/impact-map.yaml: 8cdc7729cbb23410
-  templates/project/00-intake.md: 1a6d94b798fb0c6f
-  templates/project/feature.yaml: bf3875232d4a71b8
-  tools/brief/brief.py: 70a49ef26a5e6d28
-  tools/brief/tool.md: 63990ee6270209ad
-  tools/capability-catalog/catalog.py: 8ea68980a5286278
-  tools/capability-catalog/tool.md: 82cc706ba542b3af
-  tools/capability-lint/lint.py: d0254253b9d743bf
-  tools/capability-lint/tool.md: 6b8823609f471099
-  tools/github/tool.md: 677aeba30528f259
+  templates/impact-map/impact-map.yaml: 2e9ed47a5d03f6ba
+  templates/impact-map/workshop.md: ae5901f0def038cf
+  templates/meeting-report.md: 61adc53f056a7afb
+  templates/project/00-design-log.md: 3914fbaedba9b03c
+  templates/project/feature.yaml: 3d9007f94314552a
+  templates/project/intake.md: 1a6d94b798fb0c6f
+  templates/project/vibe.md: e8bb131ecc1c0077
+  templates/scenario.md: 0c66086d8c753ca1
+  templates/thread/field.md: b23efdfe1c0af417
+  templates/thread/thread.md: 6b65d714cff1fb76
+  templates/worker/order.md: 42fe9c2a1e3db495
+  templates/worker/prompt.md: 0ce1058a6d0a597a
+  templates/worker/references/examples.md: 17bce31ae87da460
+  templates/worker/test.md: 3c76d22fe5981c03
+  templates/worker/worker.md: fd1c7a07ad9a446e
+  tools/airlock/airlock.py: 590800a30a5210bf
+  tools/airlock/bring-home.py: b3a25a3e4f0bcd64
+  tools/airlock/test_airlock.py: 5c97b0de51a587ff
+  tools/airlock/tool.md: 5f7c2a6f30d64da6
+  tools/aivss-score/score.py: 1b2f5204076182ea
+  tools/aivss-score/tool.md: 1560da1298c3f058
+  tools/bitwarden/bw.ps1: 552c7f9844e63509
+  tools/bitwarden/holdtest.ps1: 6cd883007593299c
+  tools/bitwarden/tool.md: 633a10f59af72fa8
+  tools/branch-sweep/sweep.py: d7d94f4f70f4a03e
+  tools/branch-sweep/test_sweep.py: 8257e5025c859450
+  tools/branch-sweep/tool.md: 61f7ca61c444f03f
+  tools/brief-pdf/build_pdfs.py: 76addb109a04e6ed
+  tools/brief-pdf/bullets.py: 199e766160c46886
+  tools/brief-pdf/shrink.py: c416822f880eeaef
+  tools/brief-pdf/tool.md: 2a2762eba03f92e7
+  tools/brief/brief.py: 7e3c0ba16881dc99
+  tools/brief/shape.py: f81115725c7593bf
+  tools/brief/test_brief.py: 28f9c152e908f242
+  tools/brief/tool.md: b2d2b691d145c361
+  tools/browser-check/browser_check.py: 96eabe97dc9683fe
+  tools/browser-check/tool.md: 5ef34ce7caa3c345
+  tools/capability-catalog/catalog.py: d0285ec3433b589c
+  tools/capability-catalog/tool.md: 887d6867b2b6fd45
+  tools/capability-lint/lint.py: 82b3d2dcf147c48f
+  tools/capability-lint/test_lint.py: a4fc54b090d4169a
+  tools/capability-lint/tool.md: 5f4c5daaf746a8dc
+  tools/chain/chain.py: bc26bc0aeaa53341
+  tools/chain/test_chain.py: f9b493751aa7d79e
+  tools/chain/tool.md: 8dffb8e03166cfff
+  tools/decide/decide.py: 9fdc3fb69c9a7205
+  tools/decide/test_decide.py: a0911dfd69aa72fe
+  tools/decide/tool.md: 191937abb8ae9258
+  tools/deploy/deploy.py: 925f49bdedb5cb60
+  tools/deploy/tool.md: 3e65858997a603bb
+  tools/docs-to-md/docs_to_md.py: 7149baa84f1a8d3d
+  tools/docs-to-md/tool.md: d05c863d2180f8bc
+  tools/document-scan/scan_pages.py: 74bd0a520ed3e9e5
+  tools/document-scan/tool.md: 79f498c3adb8b341
+  tools/github/tool.md: 3736dfd6ec8a0f08
+  tools/glass-move/move.py: 14fc388466b36c1b
+  tools/glass-move/test_move.py: a2cb025331be1083
+  tools/glass-move/tool.md: 395b8ce37a5084b4
+  tools/governance-diff/diff.py: c512aa0505ff3fd9
+  tools/governance-diff/tool.md: eb6398afa2be04d0
+  tools/governance-finalize/finalize.py: e1914fb0b547d263
+  tools/governance-finalize/tool.md: 321f934de75cf8e5
+  tools/governance-init/init.py: 708ba3ee643a4290
+  tools/governance-init/test_init.py: d6be75801b86b101
+  tools/governance-init/tool.md: 9b41ea1bfd28f019
   tools/handover-audit/audit.py: 5a0045975fc1927f
-  tools/handover-audit/tool.md: 8b746016d355be19
-  tools/handover/handover.py: 444c47c039da998b
-  tools/handover/tool.md: 2913cc233d0a6440
-  tools/heim-floor/floor.py: f2e78797709299cd
-  tools/heim-floor/tool.md: bc7649ac25d7444b
-  tools/heim-scaffold/scaffold.py: f7da861dadb4278c
-  tools/heim-scaffold/tool.md: 2583c48a5b3361f5
-  tools/heim-setup/tool.md: 761f15ba2d7bb134
-  tools/heim-status/status.py: 2cdc6248b42ed322
-  tools/heim-status/tool.md: eb63c56d2cea373f
-  tools/heim-sync/sync.py: b6d0345d6e0cbb86
-  tools/heim-sync/tool.md: 0dfab1d95ba205fd
-  tools/impact-map/tool.md: a392e0346daeacaf
-  tools/impact-map/validate.py: f5a6befc4ff075db
-  tools/machine/machine.py: 5332c7022a3c53f2
-  tools/machine/tool.md: bc1200efe8461f2b
+  tools/handover-audit/tool.md: 11d37515fcec9fb9
+  tools/handover/handover.py: 3279e7698f899e12
+  tools/handover/test_taken.py: a4bbef5d6459bad3
+  tools/handover/tool.md: dfec678037890958
+  tools/heim-floor/floor.py: 1bae2ea467046d66
+  tools/heim-floor/test_glass.py: c311c1e131bf3726
+  tools/heim-floor/tool.md: 93004f57f6b1da03
+  tools/heim-install/evals/dry-run.md: f2edbfe374c40a93
+  tools/heim-install/install.py: c645e46bb8854364
+  tools/heim-install/npm/.gitignore: 186606312fe4d0c2
+  tools/heim-install/npm/bin/heimai.mjs: 4342728ba0bb01f7
+  tools/heim-install/npm/build.mjs: 4e13e4e2e1fbbfcc
+  tools/heim-install/npm/heimai-0.3.3.tgz: 79f66d845fb55bc5
+  tools/heim-install/npm/install.py: c645e46bb8854364
+  tools/heim-install/npm/locales/en.json: 00301609c87a3fe1
+  tools/heim-install/npm/locales/sv.json: 4a267b3c8f25062c
+  tools/heim-install/npm/machine.py: b862e997f6c3bdcf
+  tools/heim-install/npm/package.json: 122f9240bc340b23
+  tools/heim-install/npm/screens.json: 6e7fb3c623a62e0a
+  tools/heim-install/npm/test/heimai.test.mjs: 6c134c62be924426
+  tools/heim-install/screens.json: 6e7fb3c623a62e0a
+  tools/heim-install/states/account-no-access.json: b8b27d20c1889d8f
+  tools/heim-install/states/all-done.json: 6076d99a0ab2a6bc
+  tools/heim-install/states/bitwarden-app-eu.json: 99f6ef44ff28f391
+  tools/heim-install/states/bitwarden-skipped.json: 6efbe0752f795150
+  tools/heim-install/states/clean-mac-no-homebrew.json: 5964571589ff3f7d
+  tools/heim-install/states/clean-mac.json: 34b1ffaa661bb7aa
+  tools/heim-install/states/clean-windows-sv.json: 97a91fcaa845a596
+  tools/heim-install/states/clean-windows.json: 845d6707f7ba5868
+  tools/heim-install/states/existing-heim.json: b48f048f47a30464
+  tools/heim-install/states/has-git.json: 5b0f9479a448b8cf
+  tools/heim-install/states/heim-no-glass.json: 890692c5f2970cae
+  tools/heim-install/states/no-winget.json: 2f301c01d3daeec8
+  tools/heim-install/states/programs-fail-once.json: e3d3d2ae17ee10d7
+  tools/heim-install/test_install.py: cb31a23b05727342
+  tools/heim-install/tool.md: f3806d482f6a5d40
+  tools/heim-scaffold/scaffold.py: a781101657453e47
+  tools/heim-scaffold/test_scaffold.py: 7663eed28af59b37
+  tools/heim-scaffold/tool.md: 02a82fda88b0ed22
+  tools/heim-setup/tool.md: 77a3d3172ab941bb
+  tools/heim-status/status.py: 70a20d88a31b7ef3
+  tools/heim-status/tool.md: 46e81bf59eef6df7
+  tools/heim-sync/sync.py: 3c7af56fab776959
+  tools/heim-sync/tool.md: 93cb64031a3a44e7
+  tools/heimapp/heimapp.py: d1ea39c472aa5c64
+  tools/heimapp/test_heimapp.py: c9c966d675541f89
+  tools/heimapp/tool.md: 60976ed975648407
+  tools/image-to-glass/export.py: 20bd1571255337df
+  tools/image-to-glass/image_to_glass.py: 7bd69a5703c620dd
+  tools/image-to-glass/test_image_to_glass.py: 591f8c68af3cee82
+  tools/image-to-glass/tool.md: 1cb1a327a13884c4
+  tools/impact-map/new.py: 7f2807a09f37266e
+  tools/impact-map/test_new.py: 78574c250f94d695
+  tools/impact-map/tool.md: 7c24ef6db028fda4
+  tools/impact-map/validate.py: e1943b40273cb343
+  tools/keys/keys.py: 0394a2ab9eebee50
+  tools/keys/tool.md: 3ba2aeaaee3ecc3e
+  tools/lighthouse/devbot.py: 13673f4cee3aac93
+  tools/lighthouse/notify.py: 68923859b1262ac8
+  tools/lighthouse/tool.md: 3a53810d6e37435d
+  tools/live-check/live_check.py: 7d928f6d1d6fa266
+  tools/live-check/tool.md: da07d45e4eafe490
+  tools/logins/logins.py: 6ea45c160ae4747d
+  tools/logins/test_logins.py: 4a0568fa0377dc59
+  tools/logins/tool.md: 72486f71b5173e7f
+  tools/machine/machine.py: b862e997f6c3bdcf
+  tools/machine/tool.md: 71e48ef155e18930
+  tools/material-dedupe/material_dedupe.py: 17247a3267823724
+  tools/material-dedupe/test_material_dedupe.py: aabf9664b511bcee
+  tools/material-dedupe/tool.md: 1d283ca78e27d7fb
+  tools/meeting-live/backend_windows.py: 1751eb77db5d4d07
+  tools/meeting-live/kernel.errors.txt: 8ed84db6f256840f
+  tools/meeting-live/live.py: ba464dc5d5a62805
+  tools/meeting-live/local.py: 4752a84533946186
+  tools/meeting-live/meeting_live.py: 12b1b91f8f4b27ac
+  tools/meeting-live/mic_rule.py: 5fff359542119ac7
+  tools/meeting-live/ov_transcribe.py: 740017b270c2cd05
+  tools/meeting-live/refine.py: 97c0a6fc3fd45ee3
+  tools/meeting-live/setup.ps1: 963591ea8deb51b7
+  tools/meeting-live/test_meeting_live.py: f45b163b330e9576
+  tools/meeting-live/tool.md: a92d701cc74a1523
+  tools/open-glass/open-glass.mjs: 3c41b58a6013586d
+  tools/open-glass/tool.md: 10f1b02dffa994ca
+  tools/paperclip/paperclip.py: ba7a8f086b159b46
+  tools/paperclip/test_labels.py: f0ec0dd34cd68333
+  tools/paperclip/test_me.py: 775863add039efcc
+  tools/paperclip/test_run.py: dcf7a56347b21062
+  tools/paperclip/test_state_dir.py: e52f17e7a72c1cab
+  tools/paperclip/test_stuck.py: a0659bc8a9dc8734
+  tools/paperclip/test_talk.py: 80559971f7c88562
+  tools/paperclip/tool.md: 923478162f949ea3
+  tools/presentation/deck.html: 4eae68da7793f668
+  tools/presentation/parts.py: 741152dfdf4f3f20
+  tools/presentation/presentation.py: 8d83ad168af58815
+  tools/presentation/test_presentation.py: 6858204b3a3d0cd4
+  tools/presentation/tool.md: 1db6aa521530b776
   tools/project-log/log.py: 3bfbd31b37c3bf98
-  tools/project-log/tool.md: 9698ef03e6b60feb
-  tools/project-scaffold/scaffold.py: 4105b7abb308ed55
-  tools/project-scaffold/tool.md: 4b3c24c644b50413
-  tools/session-start/find.py: e579bfdf24767cf0
-  tools/session-start/tool.md: f6ebd4dfb0e9aada
-  tools/source-import/source_import.py: 4e8851c455c24b75
-  tools/source-import/tool.md: 472437d989c46d42
-  tools/watchdog/tool.md: 4d51d8141a6f5abb
-  tools/watchdog/watchdog.py: e494b28f9b4dd7b5
+  tools/project-log/tool.md: e154eb5ee0fabda4
+  tools/project-scaffold/scaffold.py: 64699b400c5e442a
+  tools/project-scaffold/tool.md: 8ca2642ab8bdcc10
+  tools/proof-film/proof_film.py: 7c98f75c18f6b010
+  tools/proof-film/tool.md: 87d24229a4fea340
+  tools/r2-setup/fixtures.json: d7199c160443844b
+  tools/r2-setup/r2_setup.py: 32a7318784513a8f
+  tools/r2-setup/test_r2_setup.py: 6de71c0f20e336c9
+  tools/r2-setup/tool.md: '3937331444944842'
+  tools/rule-check/check.py: 2a5494210ad98ee8
+  tools/rule-check/test_check.py: bdaf99e83c1c4a30
+  tools/rule-check/tool.md: 7aa4dece9349f493
+  tools/scenario-index/index.py: 1c636fd00825935e
+  tools/scenario-index/new.py: d6697859a2aea754
+  tools/scenario-index/test_new.py: 6e52d666a5a379f3
+  tools/scenario-index/tool.md: 454536070a6b981b
+  tools/screen-steps/steps.py: a38b8385e9c6f913
+  tools/screen-steps/test_steps.py: de4c8d9b61e9c9db
+  tools/screen-steps/tool.md: 4a862d30a57786ef
+  tools/session-start/find.py: a5b065e707c92b9c
+  tools/session-start/tool.md: cf45ea9738807ab5
+  tools/site-to-md/site_to_md.py: 6714e8c0c39492b9
+  tools/site-to-md/tool.md: 298ac0ae29490c57
+  tools/sketch-preview/preview.py: 5aaff2dbf430af74
+  tools/sketch-preview/tool.md: 813b6f9c585336ed
+  tools/source-import/render.py: bb0c7c6417e9df67
+  tools/source-import/source_import.py: 9d6d3e38ba45f8df
+  tools/source-import/test_render.py: 37bf325d1c3f4da9
+  tools/source-import/tool.md: 8b817bd37cc9e4ee
+  tools/test-run/test_run.py: 2db53584e753a497
+  tools/test-run/tool.md: a865951cb8d2ac14
+  tools/thread/field.py: 637d2bf72448fb7b
+  tools/thread/test_thread.py: 5847ee9a0a013031
+  tools/thread/thread.py: ff62ebed470f366c
+  tools/thread/tool.md: 8c7cc7ee85924a70
+  tools/vscode-browser/extension/.vscodeignore: 56548d2f5e073a6a
+  tools/vscode-browser/extension/bridge.js: 77f7adb7ac43a3f7
+  tools/vscode-browser/extension/extension.js: 6944f7bb07cb1d84
+  tools/vscode-browser/extension/package.json: a72c94a8cc53ed56
+  tools/vscode-browser/extension/test/bridge.test.mjs: 5937a5e9eb8695ad
+  tools/vscode-browser/tool.md: 74dba6c423f6fac6
+  tools/vscode-browser/vscode-browser.mjs: 29df5814735fbd98
+  tools/watchdog/tool.md: 44e9e9b4e7327ca4
+  tools/watchdog/watchdog.py: 333a706cdf7cba8b
+  tools/worker-scaffold/test_worker.py: 22e6ddf13e182cff
+  tools/worker-scaffold/tool.md: 27856de1766082ed
+  tools/worker-scaffold/worker.py: 37ffe8175db0a460
+  workers/deep-reviewer/order.md: 61999724b3b48c8d
+  workers/deep-reviewer/prompt.md: 13555452bca1ce62
+  workers/deep-reviewer/references/examples.md: 510d31cbfed4244d
+  workers/deep-reviewer/test.md: 3b33e427e35c662b
+  workers/deep-reviewer/worker.md: 1a6a3c79bbabbaac
+  workers/develop-now/order.md: 8ff0f05715eb958b
+  workers/develop-now/prompt.md: a06e13b1d8787e1f
+  workers/develop-now/references/examples.md: d91f64c6731a9a6d
+  workers/develop-now/test.md: ef8f33f6b9a2b2ee
+  workers/develop-now/worker.md: 11eb27617ae588a9
+  workers/drive-rescuer/order.md: 358a1318c8f11eca
+  workers/drive-rescuer/prompt.md: e88c2ecc080645ec
+  workers/drive-rescuer/references/examples.md: 4b9f78ef950277d2
+  workers/drive-rescuer/test.md: 4227eae50c17778b
+  workers/drive-rescuer/worker.md: 676aaee204062ab9
+  workers/heim-upgrader/order.md: 3fce79af8954a37c
+  workers/heim-upgrader/prompt.md: a2479e8843bd8b3b
+  workers/heim-upgrader/references/examples.md: b2a2212492842ff1
+  workers/heim-upgrader/test.md: b1c0bc34b8b3a052
+  workers/heim-upgrader/worker.md: 18752f8d7e545432
+  workers/material-reader/order.md: 6c31b61a242bf511
+  workers/material-reader/prompt.md: 2fc0c2fbf588411b
+  workers/material-reader/references/examples.md: dee932e6ce357b3a
+  workers/material-reader/test.md: 70304e1719e69d9d
+  workers/material-reader/worker.md: 7c289f21decc6953
+  workers/material-sorter/order.md: 1dea992db57225d9
+  workers/material-sorter/prompt.md: 9c99062b088e270e
+  workers/material-sorter/references/examples.md: eb59348b36786e32
+  workers/material-sorter/test.md: 364191a6e73a038a
+  workers/material-sorter/worker.md: ba2072694e53c18e
+  workers/meeting-reporter/order.md: 2740540a94da9beb
+  workers/meeting-reporter/prompt.md: 9dfb410f6e698ee6
+  workers/meeting-reporter/references/examples.md: 5f8c18c2711f18c4
+  workers/meeting-reporter/test.md: df4dad2cbbdd16df
+  workers/meeting-reporter/worker.md: e6be09f198604382
+  workers/page-reader/order.md: 35282dae5e7c0ae2
+  workers/page-reader/prompt.md: ba160ca4ba24759e
+  workers/page-reader/references/examples.md: e5168c5c938e9a0a
+  workers/page-reader/test.md: 3e27fe1abf1b4646
+  workers/page-reader/worker.md: 711e92c726be06ff
+  workers/start-page/order.md: 46b83868653b636e
+  workers/start-page/prompt.md: f0540ce0d8d904eb
+  workers/start-page/references/examples.md: bc3846ac75c374d6
+  workers/start-page/test.md: 34f0b5df29e60e21
+  workers/start-page/worker.md: 8c00e2818c8e8636
+  workers/step-finder/order.md: 7542945d4e4665fc
+  workers/step-finder/prompt.md: 8509a9d9f23a93e2
+  workers/step-finder/references/examples.md: cca5f8ff10717a92
+  workers/step-finder/test.md: 97842e780f223cbf
+  workers/step-finder/worker.md: 6922ef2426f9b55f
+  workers/text-checker/order.md: d0e22a24b54701f2
+  workers/text-checker/prompt.md: 43f5432a4c6b5260
+  workers/text-checker/references/examples.md: c8e522cd59a154e6
+  workers/text-checker/test.md: 4fb69f3850c38bc5
+  workers/text-checker/worker.md: d28d115ea9f73b32
+  workers/web-researcher/order.md: 1938308e953724fa
+  workers/web-researcher/prompt.md: 0e1c0e1439938c79
+  workers/web-researcher/references/examples.md: 349d9aa699dc2092
+  workers/web-researcher/test.md: 4ea23a1e3f4e6c38
+  workers/web-researcher/worker.md: 8d072f6891698b45

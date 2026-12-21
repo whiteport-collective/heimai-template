@@ -1,0 +1,31 @@
+heimai: 2                     # the format: paths from the Heim's root, folders in .heimai/ by default
+name: {{name}}
+description: {{description}}
+kind: {{kind}}                # private | business | project
+{{organization_line}}{{logo_line}}language: {{language}}
+
+heimdocs: {{heimdocs}}        # where everything the Heim writes lives; the paths below are from the Heim's root
+decisions: {{hd}}00-decisions.md
+brief: {{hd}}brief/
+impact_map: {{hd}}impact-map/
+brand: {{hd}}03-brand/
+progress: {{hd}}05-progress/
+projects: {{hd}}projects/     # one folder per project, each with feature.yaml
+users: {{hd}}users/           # one folder per person who works here (the repo cabinet)
+sessions: {{hd}}06-sessions/  # handovers, per person and agent
+tasks:                        # a folder per field, a file per process; the glass reads `- [ ]` lines only from these
+  - {{hd}}tasks/inbox.md
+  - {{hd}}tasks/**/*.md
+inbox: {{hd}}tasks/inbox.md
+{{governance_line}}
+structure:                     # where new documents go, one line per folder (heimai-yaml.md); the person sets and renames them
+  _: What fits no line below is asked about in one line, never put in a folder of its own.
+  brief: The brief and its documents.
+  impact_map: The impact map.
+  brand: The brand and design system.
+  progress: Where the Heim stands, in vibe.md, the overview deck and the design log.
+  projects: One folder per project, each with feature.yaml.
+  sessions: Handovers, per person and agent.
+agents_woken: [{{agents}}]    # the agents woken here: the sync copies only these and what they use
+capabilities: {}              # capabilities installed beyond the woken agents' own, by source (heim: [record-anything])
+{{inherits_block}}

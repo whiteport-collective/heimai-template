@@ -1,0 +1,18 @@
+heimai: 2                     # the format: paths from this Heim's root, folders in .heimai/
+name: {{name}}
+{{short_name_line}}description: {{description}}
+kind: project                 # a part of a Heim, never a Heim of its own repo
+language: {{language}}
+parent: {{parent}}            # the Heim this is a part of: the path from here to its root; its AGENTS.md, users, sessions and inbox are the ones used
+
+brief: .heimai/brief/         # made by brief.py new, not by hand
+brand: .heimai/03-brand/
+progress: .heimai/05-progress/
+projects: .heimai/projects/
+structure:                    # where this part's documents go, one line per folder (heimai-yaml.md); the person sets and renames them
+  _: What fits no line below is asked about in one line, never put in a folder of its own.
+  brief: The part's brief and its documents.
+  brand: The part's brand.
+  progress: Where the part stands.
+  projects: One folder per project, each with feature.yaml.
+{{own_block}}

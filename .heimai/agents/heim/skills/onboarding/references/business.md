@@ -14,14 +14,25 @@ What it does and for whom, who the people are (roles, how at ease they are with 
 
 - **The repo:** the business's existing repo, or a new one under the business's own GitHub account or organization, private unless the person says otherwise. **Keep the repos few:** split a Heim into another repo only where access demands it (a team part everyone shares, an admin part for those invited); every repo has its own access to keep track of.
 - **The glass:** the `HeimAI Glass` app installed on the business's account or organization for the Heim's repos, or the Heim is missing from everyone's glass ([setup step 8](../SKILL.md#the-setup-built-from-the-inventory)).
-- **The floor plan and folders:** `heim-scaffold create --kind business`, dry first; it writes `heim.yaml`, `AGENTS.md`, the users folder and its template, the sessions folder and the inbox, and never overwrites. In an existing code project the Heim's folders go in `heimdocs/`, and the project's own files are never touched.
+- **The floor plan and folders:** `heim-scaffold create --kind business`, dry first; it writes `.heimai/heimai.yaml` (`heimai: 2`), `AGENTS.md`, the users folder and its template, the sessions folder and the inbox, and never overwrites. The Heim's folders lie in `.heimai/`, so an existing code project's own files are never touched. A person's own Heim that becomes a business's: `heim-scaffold set-kind business`, not a new scaffold. The client's Heim is then named, described and given its language and organization in the same run: `set-kind business --name … --description … --language sv --organization … --yes`, never by editing the floor plan; a brand or part with its own brief is `heim-scaffold sub-heim`, which lies beside `.heimai/` (never inside it).
+- **The logo:** found and set when the Heim is made, so the Heim shows with it in everyone's Heim menu from the first day (Robin's first run, 2026-12-05: SoMe Agency showed without one). See [The logo](#the-logo).
+- **A part the client has no name for** (a camp school, a shop) gets the client's own word as a working name, for the folder and the heading, and the brief records it: a `decide.yaml` entry and one open question ([brief](../../brief/SKILL.md), What the brief records); never an invented brand (test 1 gap 10).
 - **What it inherits and wakes:** the agents the business needs (`agents:` in the floor plan); the sync copies them and what they use, after a yes.
 
 **Gate:** an agent starts in the Heim and finds it (`heim-status` shows it as expected).
 
+### The logo
+
+Mårten, 2026-12-05 (translated): "no logo; perhaps we should add that it finds a logo for the project."
+
+1. **Look in the brand folder first** (`brand:` in the floor plan, else the folder named `brand` or `NN-brand`), and in what the business already gave you: a file named `logo` or after the business, an SVG before a PNG, the mark alone (square) before the wordmark where both exist.
+2. **Else the business's site:** its own logo file, or the `<link rel="icon">` or `apple-touch-icon` when the logo is a wide wordmark that would be unreadable at menu size (24 to 32 pixels). Take it only from the business's own site, never an image search.
+3. **Save it** in the brand folder as `logo.<ext>` (`03-brand/logo.svg`), with a line in the brand folder's README on where it came from, and **set `logo:`** in the floor plan: `heim-scaffold create ... --logo 03-brand/logo.svg`, or the key written by hand in a Heim that exists. The path follows the floor plan's rule ([heimai-yaml.md](../../../../../../../floor-plan/heimai-yaml.md#a-heims-logo)).
+4. **None found:** ask for it at setup, in one line, and when it is not in hand (the client has only an old one, or none) say so, leave `logo:` unset and write it as an open point in the Heim's thread and in the brief's Open Questions; the Heim shows a house until it has one (test 1 gap 12). A person's own Heim always shows HeimAI's avatar, so it needs none.
+
 ## 3. Governance, when wanted
 
-Only with a business signal for it, and only after a yes: the governance skill owns the whole of it, from `governance-init` to approval. It is not released yet: say so, and note the wish in the inbox. The business's policy has one source Heim, usually the one it already works in; its other Heims point to it.
+**The policy starts by itself** when the Heim becomes a business (`set-kind business` runs `governance-init`, status *in progress*, from the Heim default); what needs a business signal and a yes is the dialog that tailors it and the approval. The [governance skill](../../governance/SKILL.md) owns the whole of it. **The policy follows the Heim's language:** `governance-init` writes English (`lang: en`); in a Heim in another language, translate the files and set each `lang:` as the governance skill says, unless the person leaves it in English (test 1 gap 5). The business's policy has one source Heim, usually the one it already works in; its other Heims point to it.
 
 **Gate:** the business's approver has read the framework at an agreed milestone, or the status says in progress and the handover says what is left.
 

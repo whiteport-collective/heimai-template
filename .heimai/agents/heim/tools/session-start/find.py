@@ -106,7 +106,7 @@ def repo_of(path: Path) -> tuple[str, str, str, str, bool]:
 
 def private_cabinet() -> Path | None:
     """The repo or local folder holding the private cabinet; personal parts are in its `sessions/`."""
-    me = Path.home() / ".wds" / "me.md"
+    me = Path.home() / ".heimai" / "me.md"
     try:
         for line in me.read_text(encoding="utf-8").splitlines():
             m = re.match(r"^\s*-?\s*\**private\**\s*[:=]\s*`?([^`\s#]+)`?", line, re.IGNORECASE)
@@ -153,9 +153,44 @@ def worktrees_of(root: Path) -> list[Path]:
         return []
 
 
-def find(root: Path, max_depth: int):
+def dev_root() -> Path | None:
+    """`dev_root:` in `~/.heimai/me.md`: the folder the repos are checked out under."""
+    me = Path.home() / ".heimai" / "me.md"
+    try:
+        for line in me.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"^\s*dev_root\s*:\s*`?([^`\s#]+)`?", line, re.IGNORECASE)
+            if m:
+                return Path(os.path.expanduser(m.group(1))).resolve()
+    except OSError:
+        pass
+    return None
+
+
+def named_repo(name: str) -> list[Path]:
+    """The checkouts of the repo a resume command names, under the dev root:
+    `<dev_root>/<name>` and `<dev_root>/*/<name>`. A session started in another
+    repo's folder must still reach the handover written in the named one."""
+    base = dev_root()
+    if not name or not base or not base.is_dir():
+        return []
+    found = []
+    candidates = [base / name]
+    try:
+        candidates += [Path(e.path) / name for e in os.scandir(base) if e.is_dir(follow_symlinks=False)]
+    except OSError:
+        pass
+    for p in candidates:
+        if (p / ".git").exists():
+            found.append(p.resolve())
+    return found
+
+
+def find(root: Path, max_depth: int, repo: str = ""):
     private = private_cabinet()
     roots = [root, *worktrees_of(root)]
+    for checkout in named_repo(repo):
+        if not any(checkout.is_relative_to(r) for r in roots):
+            roots += [checkout, *(w for w in worktrees_of(checkout) if w not in roots)]
     if private and not any(private.is_relative_to(r) for r in roots):
         roots.append(private)  # the personal parts, wherever the session runs
     seen = set()
@@ -193,6 +228,9 @@ def find(root: Path, max_depth: int):
                     "from": fm.get("från", fm.get("from", "")),
                     "to": fm.get("till", fm.get("to", agent)),
                     "summary": rest.replace("-", " "),
+                    "type": {"utveckling": "development", "dialog": "dialogue"}.get(
+                        (t := fm.get("typ", fm.get("type", "")).lower()), t)
+                        or ("development" if fm.get("develop", fm.get("now", "")).lower() == "yes" else ""),
                     "path": str(path),
                     "_key": (common, str(path.relative_to(repo_path)).lower()),
                     "_main": main,
@@ -244,8 +282,15 @@ def main() -> int:
     ap.add_argument("root", nargs="?", default=".", help="where the session runs (default: here)")
     ap.add_argument("--stamp", help="YYYY-MM-DD_HH-MM from a resume command")
     ap.add_argument("--summary", help="the summary words from the resume command, to rank several matches")
-    ap.add_argument("--repo", help="the repo named in the resume command, to rank several matches")
+    ap.add_argument("--repo", help="the repo named in the resume command: also searched under the dev root, and ranks several matches")
     ap.add_argument("--open", action="store_true", help="only open handovers")
+    ap.add_argument("--all", action="store_true",
+                    help="every repo on this computer: search from the dev root (dev_root: in ~/.heimai/me.md, else the folder two "
+                         "up from this repo), so a dialogue handed over in any repo is found at the start")
+    ap.add_argument("--type", choices=["development", "dialogue"], help="only handovers of this type")
+    ap.add_argument("--every", action="store_true",
+                    help="with --all: every handover, not only the newest per repo and agent")
+    ap.add_argument("--days", type=int, help="only handovers from the last N days (with --all: 14 unless given)")
     ap.add_argument("--agent", help="only handovers to this agent")
     ap.add_argument("--user", help="only this user's folder (all-users is always included)")
     ap.add_argument("--depth", type=int, default=7, help="how deep to look for sessions folders (default 7)")
@@ -253,7 +298,15 @@ def main() -> int:
     a = ap.parse_args()
 
     root = Path(a.root).resolve()
-    hits = collapse(list(find(root, a.depth)))
+    if a.all:
+        repo_root = next((p for p in [root, *root.parents] if (p / ".git").exists()), root)
+        root = dev_root() or repo_root.parent.parent
+        # A sessions folder lies at most a few folders into a repo (heimdocs/06-sessions, .heimai/sessions), and the
+        # repos one or two below the dev root, so five is deep enough and keeps the start quick.
+        a.depth = min(a.depth, 5)
+        a.days = 14 if a.days is None else a.days
+        a.depth = 5
+    hits = collapse(list(find(root, a.depth, a.repo or "")))
     if a.stamp:
         hits = [h for h in hits if h["stamp"].lower() == a.stamp.lower()]
     if a.open:
@@ -263,6 +316,12 @@ def main() -> int:
         hits = [h for h in hits if ag in (h["agent"].lower(), h["to"].lower())]
     if a.user:
         hits = [h for h in hits if h["user"].lower() in (a.user.lower(), "all-users")]
+    if a.type:
+        hits = [h for h in hits if (h["type"] or "dialogue") == a.type]
+    if a.days:
+        import datetime
+        since = (datetime.date.today() - datetime.timedelta(days=a.days)).isoformat()
+        hits = [h for h in hits if h["stamp"][:10] >= since]
 
     words = set((a.summary or "").lower().split())
     repo = (a.repo or "").lower()
@@ -273,6 +332,18 @@ def main() -> int:
         return (overlap, repo_hit, h["stamp"])
 
     hits.sort(key=rank, reverse=True)
+    # A dialogue runs a day or two (Mårten, 2026-12-08): with --all, the newest per repo and agent, the rest counted.
+    if a.all and not a.every and not a.stamp:
+        newest, older = {}, {}
+        for h in sorted(hits, key=lambda h: h["stamp"], reverse=True):
+            key = (h["repo"].lower(), (h["to"] or h["agent"]).lower())
+            if key in newest:
+                older[key] = older.get(key, 0) + 1
+            else:
+                newest[key] = h
+        for key, h in newest.items():
+            h["older"] = older.get(key, 0)
+        hits = sorted(newest.values(), key=lambda h: h["stamp"], reverse=True)
 
     if a.json:
         json.dump({"root": str(root), "handovers": hits}, sys.stdout, ensure_ascii=False, indent=1)
@@ -283,7 +354,9 @@ def main() -> int:
         return 1
     for h in hits:
         branch = f" [{h['branch']}]" if h["branch"] else ""
-        print(f"{h['stamp']}  {h['status']:<6} {h['repo']}{branch}  {h['user']}/{h['agent']}  {h['summary']}")
+        kind = f"  ({h['type']})" if h["type"] else ""
+        kind += f"  +{h['older']} older" if h.get("older") else ""
+        print(f"{h['stamp']}  {h['status']:<6} {h['repo']}{branch}  {h['user']}/{h['agent']}  {h['summary']}{kind}")
         print(f"    {h['path']}")
         if h["personal"]:
             print(f"    personal part: {h['personal']}")

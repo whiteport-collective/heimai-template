@@ -1,0 +1,92 @@
+# The impact map: the content only. The glass draws the map from this file (open-glass FR34, story 3.22),
+# and `impact-map validate` checks it. Change the map here, never in a drawn copy.
+# Everything not yet said by the person is marked: `[needed: …]` for an open question, a status_note
+# or scores_note for Saga's hypotheses.
+# The template starts with three goals and three personas, each with one force each way, all `[needed]`:
+# the places the glass draws as a skeleton from the first workshop. Each place says which workshop fills it.
+# Remove the places the person does not need; add goals, objectives and forces as they come out.
+# Every goal, persona and force has an id, unique in the map: G1, P1, F1. A new one takes the next number
+# free, and an id is never changed or given again, since scenarios link their steps to it (open-glass 3.23 AC2).
+project: "{{project}}"
+status: draft                     # draft until the person has agreed the whole map, then agreed
+status_note: "**Draft, workshop 1** (Saga with {{person}}, {{date}})."
+date: "{{date}}"
+vision: "[needed: workshop 1, the vision from the brief, one or two sentences]"
+product: {name: "{{project}}", line: "[needed: workshop 1, the one-line concept]"}
+map: {forces_per_direction: 3}    # three toward and three away per persona drawn on the map (open-glass 3.22 AC13); the card lists them all
+
+goals:                            # the business goals: what the organization wants to achieve, the main outcome first
+- id: G1
+  name: "[needed: workshop 1, the main outcome in the person's words]"
+  why: "[needed: why it matters to them]"
+  objectives:                     # measurable: each has a target, or `[needed: …]` saying what is missing
+  - {objective: "[needed]", target: "[needed: number and date]", short: "[needed: three to five words]"}
+- id: G2
+  name: "[needed: workshop 1, a goal that makes G1 possible]"
+  why: "[needed: why it matters to them]"
+  objectives:
+  - {objective: "[needed]", target: "[needed: number and date]", short: "[needed: three to five words]"}
+- id: G3
+  name: "[needed: workshop 1, a goal that makes G1 possible]"
+  why: "[needed: why it matters to them]"
+  objectives:
+  - {objective: "[needed]", target: "[needed: number and date]", short: "[needed: three to five words]"}
+
+personas:                         # one per workshop, in priority order: the one with the most strategic weight first
+- id: P1                          # P1, P2: the persona's id, as G1 for a goal
+  name: "[needed: workshop 2, a first name and a role, alliterative if it helps, e.g. Hanna Hundägare]"
+  priority: primary               # primary or secondary
+  priority_note: "[needed: why this priority]"
+  one_line: "[needed: who they are, in one line]"
+  goals: [G1]                     # the business goals this persona serves, most important first
+  status_note: "**Hypotheses** until confirmed with the person."
+  who: "[needed: their situation]"
+  psychology: "[needed: what drives them]"
+  internal_state: "[needed: how it feels to be them when the problem hits]"
+  usage: {discovery: "[needed]", arrival: "[needed]", behaviour: "[needed]", decision: "[needed]"}
+  forces:                         # three to five each way: needs and fears, never features
+  # f: how often (1-5), i: how strongly (1-5), fit: how well the product can answer it (1-5); 3 until scored.
+  # Saga proposes the scores from what the person told: `proposed: [f, i, fit]` lists her tiles until the person
+  # changes one in the glass or says yes to the card read back; a tile she cannot judge is "[needed]", asked.
+  - {id: F1, dir: "+", name: "[needed: workshop 2, a force toward]", what: "[needed: what they want]", why: "[needed: why]", when: "[needed: when it arises]", f: 3, i: 3, fit: 3}
+  - {id: F2, dir: "-", name: "[needed: workshop 2, a force away]", what: "[needed: what they fear]", why: "[needed: why]", when: "[needed: when it arises]", f: 3, i: 3, fit: 3}
+  goal_links: {G1: "[needed: how this persona serves G1]"}
+  sources: "[needed: where the persona comes from: conversations, research, the brief]"
+- id: P2
+  name: "[needed: workshop 3, a first name and a role]"
+  priority: secondary
+  priority_note: "[needed: why this priority]"
+  one_line: "[needed: who they are, in one line]"
+  goals: [G1]
+  status_note: "**Hypotheses** until confirmed with the person."
+  who: "[needed: their situation]"
+  psychology: "[needed: what drives them]"
+  internal_state: "[needed: how it feels to be them when the problem hits]"
+  usage: {discovery: "[needed]", arrival: "[needed]", behaviour: "[needed]", decision: "[needed]"}
+  forces:
+  - {id: F3, dir: "+", name: "[needed: workshop 3, a force toward]", what: "[needed: what they want]", why: "[needed: why]", when: "[needed: when it arises]", f: 3, i: 3, fit: 3}
+  - {id: F4, dir: "-", name: "[needed: workshop 3, a force away]", what: "[needed: what they fear]", why: "[needed: why]", when: "[needed: when it arises]", f: 3, i: 3, fit: 3}
+  goal_links: {G1: "[needed: how this persona serves G1]"}
+  sources: "[needed: where the persona comes from]"
+- id: P3
+  name: "[needed: workshop 4, a first name and a role]"
+  priority: secondary
+  priority_note: "[needed: why this priority]"
+  one_line: "[needed: who they are, in one line]"
+  goals: [G1]
+  status_note: "**Hypotheses** until confirmed with the person."
+  who: "[needed: their situation]"
+  psychology: "[needed: what drives them]"
+  internal_state: "[needed: how it feels to be them when the problem hits]"
+  usage: {discovery: "[needed]", arrival: "[needed]", behaviour: "[needed]", decision: "[needed]"}
+  forces:
+  - {id: F5, dir: "+", name: "[needed: workshop 4, a force toward]", what: "[needed: what they want]", why: "[needed: why]", when: "[needed: when it arises]", f: 3, i: 3, fit: 3}
+  - {id: F6, dir: "-", name: "[needed: workshop 4, a force away]", what: "[needed: what they fear]", why: "[needed: why]", when: "[needed: when it arises]", f: 3, i: 3, fit: 3}
+  goal_links: {G1: "[needed: how this persona serves G1]"}
+  sources: "[needed: where the persona comes from]"
+
+# Written last, when the personas are scored: what the map says, and what Freya should take from it.
+key_read: "[needed: after the persona workshops, what the strongest forces say, in two or three sentences]"
+points:
+- "[needed: after the persona workshops, a point to consider, the subject in bold first]"
+scores_note: "The scores are Saga's hypotheses until the person has confirmed them."

@@ -1,0 +1,10 @@
+{
+  "_": "Cloudflare's answers in the shapes its API documentation shows (R2 buckets, account tokens, Workers). Written from the documentation, not recorded from a live account: the first real run (waits for the person's yes) is the check against the real API.",
+  "r2_not_enabled": {"status": 403, "body": {"success": false, "errors": [{"code": 10042, "message": "Please enable R2 through the Cloudflare Dashboard."}], "messages": [], "result": null}},
+  "auth_error": {"status": 403, "body": {"success": false, "errors": [{"code": 10000, "message": "Authentication error"}], "messages": [], "result": null}},
+  "bucket_missing": {"status": 404, "body": {"success": false, "errors": [{"code": 10006, "message": "The specified bucket does not exist."}], "messages": [], "result": null}},
+  "permission_groups": [
+    {"id": "2efd5506f9c8494dacb1fa10a3e7d5b6", "name": "Workers R2 Storage Bucket Item Read", "scopes": ["com.cloudflare.edge.r2.bucket"]},
+    {"id": "6a018a9f2fc74eb6b293b0c548f38b39", "name": "Workers R2 Storage Bucket Item Write", "scopes": ["com.cloudflare.edge.r2.bucket"]}
+  ]
+}

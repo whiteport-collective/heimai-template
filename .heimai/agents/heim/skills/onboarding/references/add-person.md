@@ -16,7 +16,7 @@ Brings one person into a Heim that exists. Not a second setup: a conversation th
    | Executive, stakeholder | Saga, to read and comment |
    | Everyone | Idun |
 
-   Tools that need their own login are named, never set up on their behalf; their keys are their own, in their own password manager.
+   Tools that need their own login are named, never set up on their behalf; their keys are their own Bitwarden items.
 
 4. **The summary:** name, id, role, agents, tools and which need their own login. On a yes:
    - **Access:** `github add-collaborator` with the role agreed, if they work in the repo directly. Minimum access, but never less than the job needs.
@@ -32,4 +32,4 @@ Brings one person into a Heim that exists. Not a second setup: a conversation th
 - **Never write in someone else's folder,** and never read the `private/` part of a person's own Heim.
 - **They consent to tools themselves.** No invitation, OAuth screen or installation is accepted for them.
 - **A preference changes their own experience, never the shared setup.** A person tunes how agents work with them, not the business's structure.
-- **Before someone's access is removed,** the storage audit runs first, so their own story leaves with them and the business's information stays (the storage audit is not released yet: until it is, Idun goes through their handovers with them by hand).
+- **Before someone's access is removed,** the storage audit runs first, so their own story leaves with them and the business's information stays ([storage-audit](../../storage-audit/SKILL.md)).

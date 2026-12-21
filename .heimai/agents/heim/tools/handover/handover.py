@@ -2,7 +2,7 @@
 """The mechanics of a handover, the same every time: names, keys, logs and the resume command.
 
     new --active --agent saga                     the session file, while the session runs
-    new --from saga [--to freya] --summary "..."  the handover: the work part and the personal part
+    new --from saga [--to freya] --type dialogue --summary "..."  the handover: the work part and the personal part
     take <handover> --session <id> [--done]       taken (or done), committed in its own checkout
     log <work part> --text "..."                  the project logs and the private log
     receipt <work part>                           where both parts lie, what is not pushed or merged, the resume command
@@ -18,6 +18,7 @@ import argparse
 import datetime as dt
 import importlib.util
 import os
+import platform
 import re
 import subprocess
 import sys
@@ -31,6 +32,17 @@ import find as ss  # noqa: E402
 
 STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}$")
 SESSION = re.compile(r"^(\d{4}-\d{2}-\d{2}_\d{2}-\d{2})(?:-([a-z0-9][a-z0-9-]*))?$")
+# A session's short code, for the glass window's list of agents only; no agent reads or prints it.
+CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+def new_code() -> str:
+    import secrets
+    return "".join(secrets.choice(CODE_CHARS) for _ in range(4))
+
+
+# The two kinds of handover; the Swedish words are read too.
+TYPES = {"development": "development", "utveckling": "development", "dialogue": "dialogue", "dialog": "dialogue"}
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 # The words in the files are English; older handovers use the Swedish ones (i18n, decision of 2026-11-11).
 STATUS_WORD = {"open": ("open", "öppen"), "taken": ("taken", "tagen"), "done": ("done", "klar"), "active": ("active", "pågår")}
@@ -66,9 +78,9 @@ def git(args: list[str], cwd: Path | str) -> tuple[int, str]:
 
 
 def me_value(key: str) -> str:
-    """A line from the per-computer file `~/.wds/me.md` (`user:`, `private:`)."""
+    """A line from the per-computer file `~/.heimai/me.md` (`user:`, `private:`)."""
     try:
-        for line in (Path.home() / ".wds" / "me.md").read_text(encoding="utf-8").splitlines():
+        for line in (Path.home() / ".heimai" / "me.md").read_text(encoding="utf-8").splitlines():
             m = re.match(rf"^\s*{key}\s*:\s*([^#\s]+)", line)
             if m:
                 return m.group(1).strip("`\"'")
@@ -80,7 +92,7 @@ def me_value(key: str) -> str:
 def user_of(arg: str | None) -> str:
     u = (arg or me_value("user")).lower()
     if not u or not NAME.match(u):
-        raise Refused("no user: give --user, or set `user:` in ~/.wds/me.md")
+        raise Refused("no user: give --user, or set `user:` in ~/.heimai/me.md")
     return u
 
 
@@ -140,6 +152,31 @@ def as_list(v: str) -> list[str]:
     if v.startswith("[") and v.endswith("]"):
         v = v[1:-1]
     return [x.strip().strip("\"'") for x in v.split(",") if x.strip()]
+
+
+def offline_listed(fm: list[str]) -> list[str]:
+    """The folders under `offline:` (a block list or `[a, b]`)."""
+    out, inside = [], False
+    for line in fm:
+        if not line.startswith((" ", "\t", "-")):
+            key, _, val = line.partition(":")
+            inside = key.strip().lower() == "offline"
+            if inside and val.strip().startswith("["):
+                out += [x.strip().strip("\"'") for x in val.strip()[1:-1].split(",") if x.strip()]
+        elif inside and line.strip().startswith("-") and line.strip()[1:].strip():
+            out.append(line.strip()[1:].strip().strip("\"'"))
+    return out
+
+
+def drop_offline(fm: list[str]) -> list[str]:
+    """The front matter without `offline:` and its list."""
+    out, skipping = [], False
+    for line in fm:
+        if not line.startswith((" ", "\t", "-")):
+            skipping = line.partition(":")[0].strip().lower() == "offline"
+        if not skipping:
+            out.append(line)
+    return out
 
 
 def section(body: list[str], key: str) -> list[str] | None:
@@ -233,12 +270,49 @@ def personal_twin(work: Path) -> Path | None:
         return None
     hits = list((root / "sessions").rglob(work.name))
     if not hits:   # a session that touched several repos has one personal part, named after the first
+        # It must go to the same agent: a session's personal part also links the handoffs it made to
+        # other agents, and taking such a handoff must not touch the session's own part (2026-12-04).
         sid = work.name[:16]
-        hits = [p for p in (root / "sessions").rglob(f"{sid}-*.md") if work.name in p.read_text(encoding="utf-8")]
+        to = fm_get(front_matter(work.read_text(encoding="utf-8"))[0], "to", "till")
+        hits = []
+        for p in (root / "sessions").rglob(f"{sid}-*.md"):
+            text = p.read_text(encoding="utf-8")
+            if work.name in text and fm_get(front_matter(text)[0], "to", "till") == to:
+                hits.append(p)
     return hits[0] if hits else None
 
 
 # ---------- new ----------
+
+def glass_of(sessions: Path, name: str) -> str:
+    """The `glass:` of the handover a session takes (found by its file name anywhere in the sessions folder), or ''."""
+    for found in sessions.rglob(Path(name).name):
+        return fm_get(front_matter(found.read_text(encoding="utf-8"))[0], "glass")
+    return ""
+
+
+def taken_upstream(path: Path, checkout: Path | None) -> bool:
+    """Whether the branch's upstream already holds this file: another computer started the same agent in the same minute
+    (found 2026-12-15, when the Surface's and lighthouse-mac's Idun both started at 20:25 and their pushes collided)."""
+    if checkout is None:
+        return False
+    code, up = git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], checkout)
+    if code or not up.strip():
+        return False
+    up = up.strip()
+    remote, _, branch = up.partition("/")
+    git(["fetch", "-q", remote, branch], checkout)
+    try:
+        rel = path.resolve().relative_to(checkout.resolve()).as_posix()
+    except ValueError:
+        return False
+    return git(["cat-file", "-e", f"{up}:{rel}"], checkout)[0] == 0
+
+
+def next_minute(sid: str) -> str:
+    t = dt.datetime.strptime(sid[:16], "%Y-%m-%d_%H-%M") + dt.timedelta(minutes=1)
+    return f"{t:%Y-%m-%d_%H-%M}{sid[16:]}"
+
 
 def cmd_new(a) -> int:
     user = user_of(a.user)
@@ -252,11 +326,30 @@ def cmd_new(a) -> int:
         if not agent or not NAME.match(agent):
             raise Refused("--agent: the agent this session runs as, lowercase (saga)")
         sid = session_id(a.session, user)
+        started = start_of(sid)
         path = sessions / user / agent / f"{sid}-{agent}-active.md"
-        values = {"session": sid, "start": start_of(sid), "user": user, "agent": agent, "model": a.model or "",
-                  "tool": a.tool or "", "projects": ", ".join(as_list(a.projects or "")), "repos": repo}
+        if not a.session:
+            for _ in range(5):
+                if not (path.exists() or taken_upstream(path, checkout_of(sessions)[0] if sessions.exists() else checkout)):
+                    break
+                print(f"taken         {path.name} (another computer started {agent} this minute); the next minute instead")
+                sid = next_minute(sid)
+                path = sessions / user / agent / f"{sid}-{agent}-active.md"
+        values = {"session": sid, "start": started, "user": user, "agent": agent, "model": a.model or "",
+                  "tool": a.tool or "", "computer": platform.node().lower(), "code": new_code(),
+                  "projects": ", ".join(as_list(a.projects or "")), "repos": repo,
+                  "continues": a.continues or ""}
         write_new(path, fill(template("session.md"), values))
         print(f"session file  {path}")
+        # The person's window follows the work across a wrap (Mårten, 2026-12-09, translated: "If I do a wrap, the new
+        # agent should link itself to the same glass by itself, I should not have to do anything"): the handover this
+        # session takes keeps its session's `glass:`, and the new session file names the same window(s).
+        glass = glass_of(sessions, a.continues) if a.continues else ""
+        if glass:
+            fm, body = front_matter(path.read_text(encoding="utf-8"))
+            fm = fm_set(fm, "glass", glass, after="code")
+            path.write_text("---\n" + "\n".join(fm) + "\n---\n" + "\n".join(body), encoding="utf-8", newline="\n")
+            print(f"glass         {glass}  (linked from {a.continues}: the person's window follows this session)")
         return 0
 
     frm = a.from_
@@ -272,6 +365,11 @@ def cmd_new(a) -> int:
     person = (a.for_ or user).lower()
     if not NAME.match(person):
         raise Refused(f"--for {person!r} must be a user folder name or all-users")
+    # Every handover says what it is (Mårten, 2026-12-07: "Vi måste ha överlämningar av olika typer, antingen dialog eller
+    # utveckling"): development is built without the person; dialogue waits for a session with them.
+    kind = TYPES.get((a.type or ("development" if a.now else "")).lower())
+    if not kind:
+        raise Refused("--type: development (built without the person) or dialogue (waits for a session with them)")
 
     # the session id: given, else the session file's, else now
     own = sessions / user / frm
@@ -290,6 +388,7 @@ def cmd_new(a) -> int:
             sid = session_id(None, user)
             if not a.handoff:
                 print(f"note: no session file and no --session; the id is now ({sid}), not the session's start")
+    reply = now_reply(a, own, user, frm) if a.now else {}
     if a.handoff:
         active = None   # a handoff hands one task; the session file stays with the session
 
@@ -302,6 +401,8 @@ def cmd_new(a) -> int:
     if active:
         text = active.read_text(encoding="utf-8")
         fm, body = front_matter(text)
+        # The handover this session took, named when its session file was made at the start.
+        continues = continues or fm_get(fm, "continues")
         left = section(body, "in_progress")
         if has_content(left):
             raise Refused(f"{active.name} still has `## In progress`: move each item to Done, Left or Next, or strike it, "
@@ -312,6 +413,13 @@ def cmd_new(a) -> int:
         fm = fm_set(fm, "from", frm, ("från",), after="user")
         fm = fm_set(fm, "to", to, ("till",), after="from")
         fm = fm_set(fm, "taken_by", "", ("tagen_av",), after="status")
+        fm = fm_set(fm, "type", kind, ("typ",), after="to")
+        # `offline:` is what a running session keeps on the computer (HEI-52); a handover keeps none, and the folders
+        # still listed here are named so the wrap frees them (`cloud-storage/offline.py release`).
+        kept = offline_listed(fm)
+        fm = drop_offline(fm)
+        if kept:
+            print("! offline      still listed, free them with cloud-storage/offline.py release <session file> --yes: " + "; ".join(kept))
         if projects:
             fm = fm_set(fm, "projects", f"[{', '.join(projects)}]")
         if continues:
@@ -329,7 +437,22 @@ def cmd_new(a) -> int:
                   "model": a.model or "", "tool": a.tool or "", "projects": ", ".join(projects), "repos": repo,
                   "continues": continues}
         write_new(work, fill(template("work.md"), values))
-        print(f"work part     {work}")
+        fm, body = front_matter(work.read_text(encoding="utf-8"))
+        fm = fm_set(fm, "type", kind, ("typ",), after="to")
+        if not fm_get(fm, "code"):
+            fm = fm_set(fm, "code", new_code(), after="session")
+        work.write_text("---\n" + "\n".join(fm) + "\n---\n" + "\n".join(body), encoding="utf-8", newline="\n")
+        print(f"work part     {work}  ({kind})")
+    if reply:
+        fm, body = front_matter(work.read_text(encoding="utf-8"))
+        for key, value in reply.items():
+            fm = fm_set(fm, key, value, after="taken_by" if key == "now" else None)
+        work.write_text("---\n" + "\n".join(fm) + "\n---\n" + "\n".join(body), encoding="utf-8", newline="\n")
+        print(f"now           yes; the answer goes to {reply['reply_file']}")
+
+    # The wrap closes the handover this session took, so it leaves the board's Running now (open-glass 6.2).
+    if continues and not a.handoff:
+        close_taken(sessions, continues)
 
     if a.handoff or a.no_personal:
         print("personal part none" + (" (a handoff writes none)" if a.handoff else ""))
@@ -340,6 +463,49 @@ def cmd_new(a) -> int:
     if branch and branch not in default_branches(checkout):
         print(f"note: the checkout {folder_name} is on {branch}; the receipt will say until it is merged")
     return 0
+
+
+def now_reply(a, own: Path, user: str, frm: str) -> dict[str, str]:
+    """The now flag (paperclip-loop, HEI-59): `now: yes` and the asking session's address, so Idun answers that session
+    when the small change is merged. The session id and file default to this agent's running session file."""
+    if not a.handoff or a.to != "idun":
+        raise Refused("--now: a now-request is a handoff to Idun (--handoff --to idun)")
+    files = sorted(own.glob(f"*-{user}-{frm}-active.md")) if own.is_dir() else []
+    files = [f for f in files if fm_get(front_matter(f.read_text(encoding="utf-8"))[0], "status") in STATUS_WORD["active"]]
+    reply_file = a.reply_file
+    if not reply_file and files:
+        checkout = checkout_of(files[-1])[0]
+        reply_file = f"{repo_name(checkout)}:{files[-1].resolve().relative_to(checkout.resolve()).as_posix()}"
+    if not reply_file or ":" not in reply_file:
+        raise Refused("--now needs the asking session's file, --reply-file <repo>:<path> (no running session file was found)")
+    session = a.reply_session or (files[-1].name[: -len(f"-{frm}-active.md")] if files else "")
+    out = {"now": "yes", "reply_session": session, "reply_file": reply_file}
+    if a.reply_host:
+        if not re.match(r"^(claude|codex|openclaw|copilot):\S+$", a.reply_host):
+            raise Refused("--reply-host: <tool>:<the host's session id>, the tool claude, codex, openclaw or copilot")
+        out["reply_host"] = a.reply_host
+    if a.reply_peer:
+        out["reply_peer"] = a.reply_peer
+    return out
+
+
+def close_taken(sessions: Path, name: str):
+    """Set done the handover named `name` (and its personal part) when it is still taken; left for the wrap's commit."""
+    found = [f for f in sessions.rglob(name) if f.is_file()] if sessions.is_dir() else []
+    if not found:
+        print(f"note: the handover this session took, {name}, is not in {sessions}; close it with take --done")
+        return
+    path = found[0]
+    status = fm_get(front_matter(path.read_text(encoding="utf-8"))[0], "status").lower()
+    if status not in STATUS_WORD["taken"]:
+        return
+    quiet = argparse.Namespace(no_commit=True, trailer="", force=False)
+    parts = [path]
+    twin = personal_twin(path)
+    if twin and twin.resolve() != path.resolve():
+        parts.append(twin)
+    for part in parts:
+        take_one(part, "done", "", quiet)
 
 
 def drop_section(body: list[str], key: str) -> list[str]:
@@ -356,7 +522,7 @@ def drop_section(body: list[str], key: str) -> list[str]:
 def write_personal(work: Path, sid: str, user: str, frm: str, to: str, repo: str, checkout: Path):
     folder, root = cabinet()
     if not root:
-        print("personal part none: `private:` in ~/.wds/me.md is missing or not on this computer (the skill asks where)")
+        print("personal part none: `private:` in ~/.heimai/me.md is missing or not on this computer (the skill asks where)")
         return
     if work.resolve().is_relative_to(root):
         print("personal part none: the work part is already in the private cabinet")
@@ -583,6 +749,55 @@ def cmd_receipt(a) -> int:
     return 0
 
 
+# ---------- vibe ----------
+
+def cmd_vibe(a) -> int:
+    """vibe.md in the Heim's (or a project's) progress folder, made from templates/handover/vibe.md when it is missing, and its
+    Updated line set on every wrap. The agent writes the sections; the file, its place and its first lines are the script's
+    (test 1's third run, gap 13). It is the agents' working document, so it is English (`lang: en`), as a thread's facts are."""
+    f = floor.load(heim=a.heim)
+    if a.project:
+        folder = Path(a.project)
+        folder = (folder if folder.is_absolute() else Path.cwd() / folder).resolve()
+        if not folder.is_dir():
+            # A project's name, not a path: find it in the floor plan's projects folders, never make it where the shell stands
+            found = [base / a.project for base in f.projects if (base / a.project).is_dir()]
+            if not found:
+                sys.exit(f"handover vibe: no project folder {a.project!r} here or in the floor plan's projects "
+                         f"({', '.join(f.rel(b) for b in f.projects) or 'none'})")
+            folder = found[0].resolve()
+        folder = folder / "05-progress"
+        name = folder.parent.name
+    else:
+        key = f.config.get("progress")
+        base = f.root if f.format == 2 else f.heimdocs
+        folder = (base / key.strip()).resolve() if isinstance(key, str) and key.strip() else f.heimdocs / "05-progress"
+        name = f.name
+    path = folder / "vibe.md"
+    today = dt.date.today().isoformat()
+    updated = f"Updated {today} by {a.agent.capitalize()} ({a.why})"
+    if path.is_file():
+        text = path.read_text(encoding="utf-8")
+        new = re.sub(r"^Updated [^\n]*$", updated, text, count=1, flags=re.MULTILINE)
+        if new == text and not re.search(r"^Updated ", text, re.MULTILINE):
+            new = re.sub(r"^(# [^\n]*\n)", lambda m: m.group(1) + "\n" + updated + "\n", text, count=1, flags=re.MULTILINE)
+        path.write_text(new, encoding="utf-8", newline="\n")
+        print(f"  updated  {f.rel(path)}  ({updated}); rewrite its sections from how things stand now")
+        return 0
+    body = template("vibe.md")
+    body = body.replace("# Vibe: <the Heim or the project>", f"# Vibe: {name}", 1)
+    body = re.sub(r"^Updated <YYYY-MM-DD>[^\n]*$", updated, body, count=1, flags=re.MULTILINE)
+    if a.project:
+        body = re.sub(r"\n## Projects\n.*?(?=\n## )", "\n", body, count=1, flags=re.DOTALL)
+    if not body.startswith("---"):
+        body = "---\nlang: en\n---\n\n" + body
+    folder.mkdir(parents=True, exist_ok=True)
+    path.write_text(body, encoding="utf-8", newline="\n")
+    floor.stamp(path, "handover.py vibe", "vibe")
+    print(f"  wrote    {f.rel(path)}; fill each <...> from how things stand now")
+    return 0
+
+
 # ---------- main ----------
 
 def main(argv: list[str] | None = None) -> int:
@@ -603,6 +818,13 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--tool", help="claude, copilot, codex, …")
     n.add_argument("--handoff", action="store_true", help="hand one task over; the session goes on (no personal part)")
     n.add_argument("--no-personal", action="store_true", help="write only the work part")
+    n.add_argument("--type", help="development (built without the person, rung in Paperclip) or dialogue (waits for a session "
+                   "with the person, found at the next start in every repo); required for a handover, --now means development")
+    n.add_argument("--now", action="store_true", help="with --handoff --to idun: a small change built at once (now: yes)")
+    n.add_argument("--reply-session", help="with --now: the asking session's id (default: this agent's session file's)")
+    n.add_argument("--reply-file", help="with --now: the asking session's file, <repo>:<path> (default: this agent's)")
+    n.add_argument("--reply-host", help="with --now: <tool>:<the host's session id>, e.g. claude:<uuid> or openclaw:<id>")
+    n.add_argument("--reply-peer", help="with --now: the session's name in Claude Code's ListAgents, \"<name> [ref]\"")
     n.add_argument("--sessions", help="the sessions folder, when the floor plan cannot say")
     n.add_argument("--where", help="a folder in the repo the work was done in (default: here)")
 
@@ -622,14 +844,19 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("receipt", help="where both parts lie, what is not yet shared, and the resume command")
     r.add_argument("handover", help="the work part")
 
-    for p in (n, t, lg, r):
-        p.add_argument("--user", help="the user folder name (default: user: in ~/.wds/me.md)")
+    v = sub.add_parser("vibe", help="vibe.md from its template when missing, and its Updated line on every wrap")
+    v.add_argument("--agent", required=True, help="the agent that rewrites it")
+    v.add_argument("--project", help="a project's folder (default: the Heim's progress folder)")
+    v.add_argument("--why", default="wrap", help="wrap or handoff")
+
+    for p in (n, t, lg, r, v):
+        p.add_argument("--user", help="the user folder name (default: user: in ~/.heimai/me.md)")
         p.add_argument("--heim", help="the Heim, when the command runs outside it")
 
     a = ap.parse_args(argv)
     floor.utf8_stdout()
     try:
-        return {"new": cmd_new, "take": cmd_take, "log": cmd_log, "receipt": cmd_receipt}[a.cmd](a)
+        return {"new": cmd_new, "take": cmd_take, "log": cmd_log, "receipt": cmd_receipt, "vibe": cmd_vibe}[a.cmd](a)
     except Refused as e:
         print(f"refused: {e}", file=sys.stderr)
         return 1

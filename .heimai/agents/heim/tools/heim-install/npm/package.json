@@ -1,0 +1,29 @@
+{
+  "name": "heimai",
+  "version": "0.3.3",
+  "description": "Heim's installer. Say \"Run npx heimai\" to Claude, and it sets up your Heim step by step.",
+  "type": "module",
+  "bin": {
+    "heimai": "bin/heimai.mjs"
+  },
+  "files": [
+    "bin/",
+    "install.py",
+    "screens.json",
+    "machine.py",
+    "locales/"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "prepack": "node build.mjs",
+    "test": "node --test"
+  },
+  "homepage": "https://firstrun.heimai.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/whiteport-collective/HeimAI.git"
+  },
+  "license": "MIT"
+}

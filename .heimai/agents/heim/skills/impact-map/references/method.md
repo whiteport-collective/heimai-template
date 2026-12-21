@@ -1,6 +1,6 @@
 # The impact map: method
 
-Read it before a workshop and when a goal, a persona or a force will not come out right. The format is [the template](../../../templates/impact-map.yaml); the examples here are fictional.
+Read it before a workshop and when a goal, a persona or a force will not come out right. The format is [the template](../../../templates/impact-map/impact-map.yaml); the examples here are fictional.
 
 ## Goals and objectives
 

@@ -1,0 +1,111 @@
+# Swedish headings for the brief templates (tools/brief, `new --lang sv` or `language: sv` in the floor plan).
+# One line per key: English => Swedish. A key is a heading's text, the label of a **Label:** line, a whole line,
+# or a fixed label the tool writes inside a line (call, nothing, "Draft, Saga with").
+# A heading missing here stays in English; add it here, never translate by hand in a brief.
+
+# brief.md (Brief is the document type's name in Swedish too: the deck's kicker)
+Brief => Brief
+Draft, Saga with => Utkast, Saga med
+Vision => Vision
+Positioning => Positionering
+Business Model => Affärsmodell
+Business Customers => Företagskunder
+Target Users => Användare
+Concept => Koncept
+Success Criteria => Framgångskriterier
+Alternatives => Alternativ
+Constraints => Begränsningar
+Open Questions => Öppna frågor
+
+# solution.md
+Solution Proposal => Lösningsförslag
+Overview => Översikt
+Content Structure => Innehållsstruktur
+Pages and URLs => Sidor och webbadresser
+Platforms => Plattformar
+Integrations => Integrationer
+Complexity and Challenges => Komplexitet och utmaningar
+Knowledge Gaps => Kunskapsluckor
+Next Steps => Nästa steg
+
+# design-system.md
+Design System => Designsystem
+References => Referenser
+Only for this project => Bara för det här projektet
+
+# marketing.md
+Marketing => Marknadsföring
+Languages => Språk
+Audiences and Search Intent => Målgrupper och sökintention
+Channels => Kanaler
+How We Tell the Story => Hur vi berättar historien
+Words We Use => Ord vi använder
+
+# keyword-analysis.md
+Keyword Analysis => Sökordsanalys
+Keywords => Sökord
+Search Intent per Target User => Sökintention per användare
+Platform Requirements => Plattformskrav
+
+# term-sheet.md
+Term Sheet => Villkorsblad
+The Parties and Their Roles => Parterna och deras roller
+The Proposal => Förslaget
+The Money => Pengarna
+The Form => Formen
+
+# brand
+Tone of Voice => Tonläge
+What We Believe => Det vi tror på
+Personality => Personlighet
+How We Sound => Hur vi låter
+Worst Cases => Värsta fallen
+Do's and Don'ts => Gör och gör inte
+Visual Identity => Visuell identitet
+Colors => Färger
+Typography => Typografi
+Layout => Layout
+Elevation & Depth => Djup och skuggor
+Shapes => Former
+Components => Komponenter
+Motion => Rörelse
+Sources => Källor
+
+# inputs/sources.md
+Material and sources => Material och källor
+Everything the brief builds on is kept here as our own copy, in markdown, so it can be read and quoted without going back to the source: conversations disappear and information changes. Large originals (PDF, images, film) lie in the Heim's originals folder, at the same path as here. => Allt briefen bygger på sparas här som vår egen kopia, i markdown, så att det kan läsas och citeras utan att gå tillbaka till källan: samtal försvinner och information ändras. Stora original (PDF, bilder, film) ligger i Heimens originalmapp, på samma sökväg som här.
+| What | Copy here | The original | => | Vad | Kopia här | Originalet |
+New material is saved here as markdown with a line in the table, and its original in the originals folder. => Nytt material sparas här som markdown med en rad i tabellen, och originalet i originalmappen.
+call => samtal
+
+# overview-script.md (translated before it is filled, so a key may hold a placeholder)
+Script for {{project}} => Manus för {{project}}
+{{date}} · The script for `overview.html`: the deck is written from this, and rebuilt from it when it changes. => {{date}} · Manuset för `overview.html`: presentationen skrivs utifrån det och byggs om från det när det ändras.
+nothing => Ingenting
+Script for => Manus för
+**Moves** => Rörelser
+Moves => Rörelser
+Document => Dokument
+Slide => Slide
+One section per slide, in the deck's order. **Text** is what the slide says, **Moves** is what moves or happens on it (what appears, in which order, what is clicked). A slide that opens a document's part names it in **Document**, the same file as its `data-doc`. => En sektion per slide, i deckens ordning. **Text** är vad sliden säger, **Rörelser** är vad som rör sig eller händer på den (vad som visas, i vilken ordning, vad man klickar på). En slide som öppnar en del av ett dokument namnger det under **Dokument**, samma fil som dess `data-doc`.
+
+# inputs/<date>-<call>.md (brief.py input, from templates/meeting-report.md)
+Summary => Sammanfattning
+Decisions => Beslut
+Actions => Åtgärder
+The plan updated => Planen uppdaterad
+Open questions => Öppna frågor
+Transcript => Utskrift
+Who => Vem
+What => Vad
+By when => Senast
+| Who | What | By when | => | Vem | Vad | Senast |
+[needed: the recording id; the media stays private] => [needed: inspelningens id; mediet förblir privat]
+
+# pitch (templates/pitch/)
+What We See => Vad vi ser
+What We Propose => Vad vi föreslår
+What It Gives => Vad det ger
+The Path Forward => Vägen framåt
+The Terms => Villkoren
+Pitch for => Pitch för

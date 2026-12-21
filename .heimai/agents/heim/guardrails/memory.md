@@ -3,7 +3,8 @@ name: memory
 source: heim
 applies_to: every agent, whenever it writes down what it learned or what it did (session file, handover, soul files)
 used_by: [idun, saga, freya, mimir, viska]
-decided: 2026-11-01 (the work stays with the work) and 2026-11-11 (decision 27, the skill review's handover row)
+decided: Mårten, 2026-11-01 (the work stays with the work) and 2026-11-11 (decision 27, the skill review's handover row)
+version: 0.1.0
 ---
 
 # Memory
@@ -33,7 +34,7 @@ decided: 2026-11-01 (the work stays with the work) and 2026-11-11 (decision 27, 
 | A handover's work is delivered | `take --done` sets `status: done`; the file stays |
 | In a client repo the person says "always answer me in Swedish" | Their private `soul.md`; no customization, nothing in the client repo (story 5.10) |
 | The person says "everything in this project is written in Swedish, the client is Swedish" | The project's files (`AGENTS.md` or the project brief) in that repo; no customization |
-| The person says "Saga, here you start the brief from Alex's call notes" and it holds for this repo only | `agents/heim/customizations/skills/brief/additions.md` in that repo, said in one line and committed alone; the synced `SKILL.md` is unchanged |
+| The person says "Saga, here you start the brief from Sam's call notes" and it holds for this repo only | `agents/heim/customizations/skills/brief/additions.md` in that repo, said in one line and committed alone; the synced `SKILL.md` is unchanged |
 | The person says "Saga always asks too many questions at the start", about every repo | A proposal to Idun for the source; no customization, no soul file |
 | A session started in repo B; the person corrects how Saga works in repo A, for A only | The customization is written and committed in A; nothing in B |
 | The person wants a guardrail loosened in one repo | No customization replaces it; the agent says a guardrail can only be added to here, and proposes the change upstream if it should hold everywhere |

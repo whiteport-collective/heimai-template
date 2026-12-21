@@ -9,7 +9,7 @@ version: 0.1.0
 
 # watchdog
 
-Installs or updates the Watchdog in a Heim: the runner, its `.source` note and the GitHub workflow. What the Watchdog does and how a Heim uses it is in [Set up the Watchdog](https://github.com/whiteport-collective/HeimAI/blob/main/docs/set-up/set-up-the-watchdog.md); the runner and the workflow are HeimAI's `watchdog/` folder. **A dry run unless `--yes`.** It never commits or pushes.
+Installs or updates the Watchdog in a Heim: the runner, its `.source` note and the GitHub workflow. What the Watchdog does and how a Heim uses it is in [Set up the Watchdog](../../../../../../watchdog/docs/set-up/set-up-the-watchdog.md); the code and the docs are developed in [the Watchdog's folder](../../../../../../watchdog/README.md). **A dry run unless `--yes`.** It never commits or pushes.
 
 ## Commands
 
@@ -17,10 +17,12 @@ Installs or updates the Watchdog in a Heim: the runner, its `.source` note and t
 python agents/heim/tools/watchdog/watchdog.py install [--heim <folder>] [--from <folder>] [--version <x.y.z>] [--yes]
 ```
 
+In HeimAI-Dev, until the release, the path is `heimdocs/04-projects/agents-quarters/delivery/agents/heim/tools/watchdog/watchdog.py`.
+
 | Option | What it does |
 |---|---|
 | `--heim` | The Heim, the root of its git repo. Default: the current folder |
-| `--from` | The folder with `heim-run.mjs` and `watchdog.yml`. The HeimAI clone's `watchdog/`, with `--version` from the release's tag |
+| `--from` | The folder with `heim-run.mjs` and `watchdog.yml`. Default in HeimAI-Dev: the Watchdog's folder, with the version from its `feature.yaml`. Elsewhere: the HeimAI clone's `watchdog/`, with `--version` from the release's tag |
 | `--version` | The version written in `.source` |
 | `--yes` | Writes the files |
 
@@ -38,8 +40,8 @@ Then, after the person's yes: push, run **Watchdog** once by hand in the repo's 
 
 - A folder that is not the root of a git repo. A Heim inside another, such as a project, is run by the outer Heim's Watchdog.
 - A `heimai.yaml` whose `machine:` moves the runner's folder, since the workflow looks in `.heimai/machine/runner/`. Change the workflow's path by hand, as the set-up page says.
-- `--from` without `--version`.
+- `--from` outside HeimAI-Dev without `--version`.
 
-Tried on 2026-11-21 on a private Heim (0.2.0, all the same), a copy of it at 0.1 (the timeline the same, then written and checked again), a `heimai: 2` copy with nested Heims (the difference shown), a project inside it and a folder outside git (both refused).
+Tried on 2026-11-21 on a Heim (0.2.0, all the same), a copy of it at 0.1 (the timeline the same, then written and checked again), a `heimai: 2` copy with nested Heims (the difference shown), a project inside it and a folder outside git (both refused).
 
 Exit codes: 0 shown or written, 1 the new runner failed on the Heim, 2 refused.

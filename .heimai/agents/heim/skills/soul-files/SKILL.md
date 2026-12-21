@@ -3,7 +3,7 @@ name: soul-files
 source: heim
 owner: all
 description: How every agent knows the person it works with and picks up where the last session ended. Two cabinets of plain markdown in git, one that stays with the work and one that follows the person, read at every start and written as the agent learns, plus an idea bank for loose ideas that might become something one day. Use at every session start and wrap, when the person corrects the agent or states a preference, and when the person tosses out an idea ("idea:" ("idé:"), "what if we …" ("tänk om vi …"), "save this" ("spara det här")).
-used_by: [idun, saga, freya, mimir, viska]
+used_by: [idun, saga, freya, mimir, viska, ivonne]
 version: 0.1.0
 templates: [heim/ideas]
 references: [sources]
@@ -53,7 +53,7 @@ Read the latest personal parts of the handovers first (decision 27): they alread
 
 ## The idea bank
 
-Heim's knowledge is ordered: processes, projects, people, decisions. That is a strength, but loose ideas and thoughts have nowhere to go, and they get lost or are pressed into a project too early (2026-11-11). `ideas.md` is the place for them.
+Heim's knowledge is ordered: processes, projects, people, decisions. That is a strength, but loose ideas and thoughts have nowhere to go, and they get lost or are pressed into a project too early (Mårten, 2026-11-11). `ideas.md` is the place for them.
 
 - **Two banks:** the person's own in the private cabinet, and the business's in the Heim's `ideas.md`, at the top of its documents folder (`.heimai/` in a `heimai: 2` Heim, `heimdocs/` in an older one). An idea about the work goes to the Heim's, anything else to the person's.
 - **Capture without asking.** When the person tosses out an idea, it goes in as one line, in their words, with the date and where it came from, from the template ([ideas.md](../../templates/ideas.md)). Say it in one line: "Saved in the idea bank." No questions, no project, no clarifying.

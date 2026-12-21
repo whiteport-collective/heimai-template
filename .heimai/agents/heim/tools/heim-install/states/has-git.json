@@ -1,0 +1,39 @@
+{
+  "preset": "has-git",
+  "about": "Git is already there (and PyYAML); the GitHub CLI is not. The person already has a GitHub account.",
+  "os": "windows",
+  "dev_root": "C:/heim",
+  "language": "en",
+  "person_name": "Alex Berg",
+  "permissions": false,
+  "programs": {
+    "git": true,
+    "gh": false,
+    "pyyaml": true
+  },
+  "package_manager": true,
+  "bitwarden": {
+    "installed": false
+  },
+  "github": {
+    "account": "alex-berg"
+  },
+  "gh_auth": null,
+  "git": {
+    "ready": false
+  },
+  "heim": {
+    "repo": false,
+    "cloned": false,
+    "written": false
+  },
+  "glass": {
+    "app": false
+  },
+  "person": {
+    "bitwarden": "use"
+  },
+  "memory": {},
+  "ran": [],
+  "fail": {}
+}

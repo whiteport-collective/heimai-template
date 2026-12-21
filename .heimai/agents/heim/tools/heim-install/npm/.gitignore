@@ -1,0 +1,6 @@
+# Copied in by build.mjs at npm pack; the sources are the tool's own files
+install.py
+screens.json
+machine.py
+locales/
+*.tgz

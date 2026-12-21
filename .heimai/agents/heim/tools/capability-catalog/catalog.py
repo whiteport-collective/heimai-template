@@ -3,7 +3,7 @@
 what it uses, from the objects' own front matter.
 
 Flags references to objects that do not exist, guardrails without an `## Evals` section,
-links that disagree in the two directions, and any file that points into WDS's agents
+links that disagree in the two directions, and any file that points into the old agents
 folder. Prints tables, or `--json` in the stable form the glass's Agents pages read
 (schema heim-capability-catalog/1, documented in tool.md). Reads only.
 """
@@ -29,17 +29,20 @@ except ImportError:
     yaml = None
 
 SCHEMA = "heim-capability-catalog/1"
-LAYERS = ("agents", "skills", "tools", "templates", "apps", "automations", "dependencies", "guardrails")
-MAIN_FILE = {"agents": ("persona.md", "instructions.md"), "skills": ("SKILL.md",), "tools": ("tool.md",),
+LAYERS = ("agents", "workers", "skills", "tools", "templates", "apps", "automations", "dependencies", "guardrails")
+MAIN_FILE = {"agents": ("persona.md", "instructions.md"), "workers": ("worker.md",), "skills": ("SKILL.md",), "tools": ("tool.md",),
              "apps": ("app.md",), "automations": ("automation.md", "README.md"), "templates": ("README.md",)}
-REF_FIELDS = {"skills": "skills", "tools": "tools", "templates": "templates", "guardrails": "guardrails",
+REF_FIELDS = {"workers": "workers", "skills": "skills", "tools": "tools", "templates": "templates", "guardrails": "guardrails",
               "apps": "apps"}
-NEEDS_FRONT_MATTER = ("agents", "skills", "tools", "apps", "dependencies", "guardrails")
+NEEDS_FRONT_MATTER = ("agents", "workers", "skills", "tools", "apps", "dependencies", "guardrails")
 TEXT = {".md", ".py", ".yaml", ".yml", ".json", ".js", ".mjs", ".cjs", ".ts", ".ps1", ".sh", ".txt",
         ".html", ".css", ".toml"}
-WDS_PATH = "agents/" + "wds/"          # written in two parts so this file does not flag itself
+OLD_AGENTS_PATH = "agents/" + "wds/"          # written in two parts so this file does not flag itself
 SKIP_DIRS = {"__pycache__", "node_modules", ".git"}
 EVERYONE = {"all", "every agent", "everyone", "*"}
+# A worker (`workers/<name>/worker.md`, a specialized domain agent any agent may call) may also name the host's own
+# tools in tools:, which are no Heim tool.
+HOST_TOOLS = {"read", "edit", "write", "shell", "git", "web-search", "web-fetch"}
 
 
 @dataclass
@@ -170,7 +173,7 @@ def objects_in(src: Path) -> list[Obj]:
 
 def resolve(ref: str, default_layer: str, src: str, sources: set[str]) -> tuple[str, str, str]:
     r = ref.strip().strip("`").replace("\\", "/")
-    for suffix in ("/tool.md", "/SKILL.md", "/persona.md", "/app.md"):
+    for suffix in ("/tool.md", "/worker.md", "/SKILL.md", "/persona.md", "/app.md"):
         if r.endswith(suffix):
             r = r[: -len(suffix)]
     r = re.sub(r"\.(md|ya?ml|html|txt)$", "", r)
@@ -224,6 +227,8 @@ def scan(folder: Path) -> Catalog:
                 continue                     # a tool's skills: names who uses it; checked below
             ids = []
             for ref in as_list(o.fm.get(f)):
+                if f == "tools" and o.layer == "workers" and str(ref).lower() in HOST_TOOLS:
+                    continue
                 src, lay, nm = resolve(ref, layer, o.source, names)
                 rid = f"{src}/{lay}/{nm}"
                 if rid in objs:
@@ -248,7 +253,7 @@ def scan(folder: Path) -> Catalog:
         if o.layer == "guardrails" and not has_evals(o.text):
             find("guardrail-without-evals", "error", o, "no ## Evals table with at least one case")
 
-    # what each agent reaches: persona -> its skills, guardrails, apps; skill -> its tools, templates, guardrails
+    # what each agent reaches: persona -> its workers, skills, guardrails, apps; worker and skill -> what they name
     for o in objs.values():
         if o.layer == "agents":
             for rid in sum(o.uses.values(), []):
@@ -257,10 +262,18 @@ def scan(folder: Path) -> Catalog:
                         and "*" not in objs[rid].agents and objs[rid].fm:
                     find("asymmetric", "warning", objs[rid],
                          f"{o.name}'s persona lists this skill, but its used_by does not name {o.name}")
+    changed = True                       # a skill may name a worker and a worker a skill: pass the agents on until still
+    while changed:
+        changed = False
+        for o in objs.values():
+            if o.layer in ("workers", "skills"):
+                for rid in sum(o.uses.values(), []):
+                    before = len(objs[rid].agents)
+                    objs[rid].agents |= o.agents
+                    changed |= len(objs[rid].agents) != before
     for o in objs.values():
         if o.layer == "skills":
             for rid in sum(o.uses.values(), []):
-                objs[rid].agents |= {a for a in o.agents}
                 t = objs[rid]
                 if t.layer == "tools" and t.fm and o.name not in as_list(t.fm.get("skills")):
                     find("asymmetric", "warning", t, f"skill {o.name} lists this tool, but its skills: does not name it")
@@ -274,7 +287,7 @@ def scan(folder: Path) -> Catalog:
                 elif o.id not in objs[rid].uses.get("tools", []):
                     find("asymmetric", "warning", o, f"its skills: names {nm}, but that skill's tools: does not list it")
 
-    # files that point into WDS's agents folder
+    # files that point into the old agents folder
     for s in srcs:
         owner = {}
         for o in objs.values():
@@ -285,10 +298,10 @@ def scan(folder: Path) -> Catalog:
             if f.suffix.lower() not in TEXT:
                 continue
             text = read(f)
-            if WDS_PATH in text:
-                n = text.count(WDS_PATH)
-                line = next(i for i, l in enumerate(text.splitlines(), 1) if WDS_PATH in l)
-                find("mentions-wds-path", "error", owner.get(f), f"{n} mention(s), first on line {line}", f)
+            if OLD_AGENTS_PATH in text:
+                n = text.count(OLD_AGENTS_PATH)
+                line = next(i for i, l in enumerate(text.splitlines(), 1) if OLD_AGENTS_PATH in l)
+                find("mentions-old-agents-path", "error", owner.get(f), f"{n} mention(s), first on line {line}", f)
 
     sources = []
     for s in srcs:

@@ -1,0 +1,4 @@
+users: .heimai/users/         # --own-users: this part has people and sessions of its own
+sessions: .heimai/06-sessions/
+tasks: .heimai/tasks/inbox.md
+inbox: .heimai/tasks/inbox.md

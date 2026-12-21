@@ -1,7 +1,6 @@
-# Tone of Voice: {{organization}}
-{{date}} · Draft, Saga with {{person}}
+# Tone of Voice
 
-How the organization sounds, in everything it writes. Every project's content and language page points here and adds only what is its own.
+How the organization sounds, in everything it writes. Every project's marketing page points here and adds only what is its own.
 
 ## What We Believe
 [needed: the conviction behind the work, in a few sentences]

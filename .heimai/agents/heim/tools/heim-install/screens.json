@@ -1,0 +1,18 @@
+{
+  "rules": [
+    "page: open it in the built-in browser, in the same tab every time; each screen line replaces the page. Never skip it: it is what the person looks at.",
+    "say: tell the person, in their language and your own plain words, what is happening and why. The first screen is in their language already; the rest is in English.",
+    "you: the one thing the person does now, in one plain line in their language. When the line has `open`, the installer has already opened that address in the person's own browser, where their saved passwords are: say it is there, and never open it yourself. Read a one-time `code` out as well, as the code Claude shows you.",
+    "ask: ask that one question and nothing else in the message. With `run`, fill its <username> with the answer alone; with `choices`, run the one whose `answer` matches theirs; with `options`, put the `value` of each one they choose, comma-separated, in place of <purposes>, or none.",
+    "run: run it exactly as printed and nothing else, with <language> filled with the two-letter code of the language you speak with the person (sv, en). Every command of the installation is `npx heimai ...`; the installer runs git, GitHub's CLI and the package managers itself. A step that waits for the person keeps running, so run it in the background and read its screen lines as they come.",
+    "permission: when Claude Code asks whether it may run npx heimai, the person chooses Yes, and don't ask again. That rule, Bash(npx heimai *), is the only permission the installation needs; the installer writes none itself.",
+    "error (exit code 1): read `error` and `fix`, fix the cause, run `npx heimai next --json` again. Go on until the state is `done`."
+  ],
+  "homebrew-you": {
+    "say": "Your Mac needs Homebrew, the program that installs the others. Its installer runs in a Terminal window of its own, because it asks for your computer's password, which only you type.",
+    "you": "Type your computer's password in the Terminal window that opened (nothing shows while you type) and press Enter; press Enter again if it asks."
+  },
+  "python": {
+    "say": "Installing Python, which the rest of the installation runs on."
+  }
+}

@@ -3,7 +3,8 @@ name: material-before-questions
 source: heim
 applies_to: every agent starting work where the person has material (documents, a pitch, a recording, earlier handovers)
 used_by: [saga, freya, mimir, idun, viska]
-decided: 2026-11-10 (skill review)
+decided: Mårten, 2026-11-10 (skill review)
+version: 0.1.0
 ---
 
 # Material before questions

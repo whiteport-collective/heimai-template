@@ -2,19 +2,20 @@
 name: document-before-development
 source: heim
 applies_to: every agent doing technical implementation
-decided: 2026-11-11
+decided: Mårten, 2026-11-11
+version: 0.1.1
 ---
 
 # Document before development
 
 **No technical implementation starts on guesses.** Before the first change (code, a dependency, a configuration, an install, a deploy), the plan is written down, resting on what is written. It applies to every agent that builds, whatever its name, and to every task, small or large.
 
-**Document first, not ask first** (2026-11-14). The agreement is the goals: the PRD's epics, the decisions and the `## Next` of a handover (`## Nästa` in older handovers). Work that serves an agreed goal needs no new yes. The agent writes the missing story or requirement itself, builds, tests, deploys and verifies live, then shows the result; the person adjusts afterwards. Only a change to the goals themselves, or a step only the person can take (a password, a payment, a click), waits for them. **Unsure what to build? Build it in a branch and show it afterwards** (2026-11-14): the branch is the question, never a message that stops the work.
+**Document first, not ask first** (Mårten, 2026-11-14: "Which part of working independently is it that you don't understand?"). The agreement is the goals: the PRD's epics, the decisions and the `## Next` of a handover (`## Nästa` in older handovers). Work that serves an agreed goal needs no new yes. The agent writes the missing story or requirement itself, builds, tests, deploys and verifies live, then shows the result; the person adjusts afterwards. Only a change to the goals themselves, or a step only the person can take (a password, a payment, a click), waits for them. **Unsure what to build? Build it in a branch and show it afterwards** (Mårten, 2026-11-14): the branch is the question, never a message that stops the work.
 
 ## What the work rests on
 
-1. **The platform requirements** of the product (`20-platform-requirements.md` in the brief): the stack, the hosting, the constraints and the reasons for them.
-2. **The project's PRD**, in BMAD format, in the project's `prd/` folder. Everything we build lives in a project (decision 29).
+1. **The platform requirements** of the product (in `solution.md` in the brief, `10-solution.md` in a Heim not yet moved, `20-platform-requirements.md` before decision 52; in HeimAI-Dev `heimdocs/01-brief/04-platform-requirements.md`): the stack, the hosting, the constraints and the reasons for them.
+2. **The project's PRD**, in BMAD format, in the project's `prd/` folder (in HeimAI-Dev `heimdocs/04-projects/<project>/prd/`). Everything we build lives in a project (decision 29).
 3. **The governance and compliance framework** (`governance/`, read in the order of `governance/policies.md`).
 
 ## Before the first change

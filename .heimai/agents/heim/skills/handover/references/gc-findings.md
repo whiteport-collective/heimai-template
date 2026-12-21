@@ -10,7 +10,7 @@ Governance says what applies and why: the principles, the policies and who decid
 
 ## For each finding
 
-1. **Urgent first.** An exposed secret or ongoing damage is said when it is found, not at the wrap. The person acts; a key is rotated in the password manager.
+1. **Urgent first.** An exposed secret or ongoing damage is said when it is found, not at the wrap. The person acts; a key is rotated through the Bitwarden skill.
 2. **Report it** in the incident log the governance folder's `policies.md` names for the right level. A folder with a `.source` is a synced copy: the report goes to the source it names, or as a handover to the policy's owner when the agent cannot write there. Write the date, what happened, the impact, what was done and who knows. **Never the secret itself**, only where it was and whether it has been changed.
 3. **Propose a point:** a routine (compliance) or a principle that is missing (governance), marked `proposal`, dated, linked to the incident.
 4. **The mandate:** an agent may report, propose and tighten. It never loosens or removes a principle, or widens what agents may do, on its own; that takes the policy owner's yes. Idun included.

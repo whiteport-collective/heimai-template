@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "heim-floor"))
 import floor  # noqa: E402
 
-# In the development repo, the Watchdog's own folder, six folders up from here.
+# In HeimAI-Dev the Watchdog's own folder: heimdocs/04-projects/watchdog, six folders up from here.
 DEV_FEATURE = Path(__file__).resolve().parents[6] / "watchdog"
 
 
@@ -45,7 +45,7 @@ def source_of(args) -> tuple[Path, Path, str, str]:
         version = str(floor.read_yaml(src / "feature.yaml").get("version") or "")
     if not version:
         raise Refused("--version is needed: the release's version, as in its tag watchdog-v<version>")
-    label = "the development repo, unreleased" if src == DEV_FEATURE else "HeimAI/watchdog"
+    label = "HeimAI-Dev/heimdocs/04-projects/watchdog" if src == DEV_FEATURE else "HeimAI/watchdog"
     return runner, workflow, version, label
 
 
@@ -102,7 +102,7 @@ def main() -> int:
     runner = folder / "heim-run.mjs"
     source = folder / ".source"
     workflow = f.root / ".github" / "workflows" / "watchdog.yml"
-    released = "" if label.startswith("the development repo") else f" (tag watchdog-v{version})"
+    released = "" if label.startswith("HeimAI-Dev") else f" (tag watchdog-v{version})"
     note = (f"from: {label}\nversion: {version}\ncopied: {dt.date.today().isoformat()}{released}\n"
             "change it there, never here\n")
 

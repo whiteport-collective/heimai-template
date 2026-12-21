@@ -1,0 +1,39 @@
+{
+  "preset": "clean-windows-sv",
+  "about": "A clean Windows computer in English, and a person who speaks Swedish with the agent (the sandbox run, 2026-12-13): their language reaches the per-computer file. Python from the bootstrap, nothing else, no GitHub account. The person takes Bitwarden.",
+  "os": "windows",
+  "dev_root": "C:/heim",
+  "language": "sv",
+  "person_name": "Ingrid Falk",
+  "permissions": false,
+  "programs": {
+    "git": false,
+    "gh": false,
+    "pyyaml": false
+  },
+  "package_manager": true,
+  "bitwarden": {
+    "installed": false
+  },
+  "github": {
+    "account": null
+  },
+  "gh_auth": null,
+  "git": {
+    "ready": false
+  },
+  "heim": {
+    "repo": false,
+    "cloned": false,
+    "written": false
+  },
+  "glass": {
+    "app": false
+  },
+  "person": {
+    "bitwarden": "use"
+  },
+  "memory": {},
+  "ran": [],
+  "fail": {}
+}

@@ -4,7 +4,6 @@ source: heim
 used_by: [idun]
 skills: [manage-capabilities]
 version: 0.1.0
-copied_from: whiteport-design-studio, idun/subagents/skill-validator.md (2026-11-19), rewritten against the eight layers
 ---
 
 # Capability review (read-only)

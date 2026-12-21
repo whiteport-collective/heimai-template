@@ -1,11 +1,10 @@
 ---
 tool: github
 used_by: [idun]
-skills: [onboarding]
+skills: [onboarding, create-worker]
 needs: the GitHub CLI (gh), signed in through the browser
-version: 0.1.0
+version: 0.1.1
 status: specified
-copied_from: whiteport-design-studio, tools/github.md (2026-11-19)
 ---
 
 # github

@@ -1,0 +1,47 @@
+{
+  "preset": "all-done",
+  "about": "Everything is done: next answers done and the glass takes over.",
+  "os": "windows",
+  "dev_root": "C:/heim",
+  "language": "en",
+  "person_name": "Alex Berg",
+  "permissions": true,
+  "programs": {
+    "git": true,
+    "gh": true,
+    "pyyaml": true
+  },
+  "package_manager": true,
+  "bitwarden": {
+    "installed": true,
+    "status": "unlocked"
+  },
+  "github": {
+    "account": "alex-berg"
+  },
+  "gh_auth": "alex-berg",
+  "git": {
+    "ready": true
+  },
+  "heim": {
+    "repo": true,
+    "cloned": true,
+    "written": true
+  },
+  "glass": {
+    "app": true
+  },
+  "person": {
+    "bitwarden": "use"
+  },
+  "memory": {
+    "started": true,
+    "purpose": [],
+    "github_user": "alex-berg",
+    "glass_seen": true,
+    "synced": true,
+    "move_in": "no"
+  },
+  "ran": [],
+  "fail": {}
+}

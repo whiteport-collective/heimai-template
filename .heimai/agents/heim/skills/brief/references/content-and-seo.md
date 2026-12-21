@@ -1,4 +1,4 @@
-# Content and search: `10-content-language.md` and `21-keyword-analysis.md`
+# Content and search: `marketing.md` and `keyword-analysis.md`
 
 Read it when voice, languages, content or search come up. Both documents are strategy: what the person envisions and what their users look for. Layouts, page specs and the technical side of search (speed, headers, schema, image sizes) belong to Freya and Mimir.
 
@@ -31,7 +31,7 @@ One page, phone first. "People with a flat tyre want three things fast: can you 
 
 ## Keyword analysis: what the target users search for
 
-1. **Start from the target users** in `01-brief.md`: what each of them searches for when the problem appears, when they compare, and when they are ready to act.
+1. **Start from the target users** in `brief.md` (`01-brief.md` in a Heim not yet moved): what each of them searches for when the problem appears, when they compare, and when they are ready to act.
 2. **Gather** what exists: words the person wants to be found for, what competitors are found for, what customers actually say.
 3. **Per language, natively.** Keywords are not translated; ask what a native speaker would type, the local words, the common misspellings, the long phrases.
 4. **Measure** volumes with a tool or a search console when one is at hand, and say where each figure comes from and when it was read; an estimate is marked *(estimate)*.
@@ -46,4 +46,4 @@ One page, phone first. "People with a flat tyre want three things fast: can you 
 | The name | "Cykelverkstaden Exempelby" |
 | Knowledge | "hur ofta serva cykeln" (how often to service a bike) |
 
-Local search, structured data and the technical checklist are decided with the platform requirements and carried out in the build; Saga notes in `20-platform-requirements.md` that the site needs them, and leaves how to Freya and Mimir.
+Local search, structured data and the technical checklist are decided with the platform requirements and carried out in the build; Saga notes in the platform requirements in `solution.md` that the site needs them, and leaves how to Freya and Mimir.

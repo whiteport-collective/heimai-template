@@ -1,0 +1,43 @@
+{
+  "preset": "account-no-access",
+  "about": "Everything installed and Bitwarden set up; a GitHub account, but Claude has no access to it yet.",
+  "os": "windows",
+  "dev_root": "C:/heim",
+  "language": "en",
+  "person_name": "Alex Berg",
+  "permissions": true,
+  "programs": {
+    "git": true,
+    "gh": true,
+    "pyyaml": true
+  },
+  "package_manager": true,
+  "bitwarden": {
+    "installed": true,
+    "status": "locked"
+  },
+  "github": {
+    "account": "alex-berg"
+  },
+  "gh_auth": null,
+  "git": {
+    "ready": false
+  },
+  "heim": {
+    "repo": false,
+    "cloned": false,
+    "written": false
+  },
+  "glass": {
+    "app": false
+  },
+  "person": {
+    "bitwarden": "use"
+  },
+  "memory": {
+    "started": true,
+    "purpose": []
+  },
+  "ran": [],
+  "fail": {}
+}

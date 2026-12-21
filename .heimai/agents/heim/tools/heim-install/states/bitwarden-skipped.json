@@ -1,0 +1,39 @@
+{
+  "preset": "bitwarden-skipped",
+  "about": "A clean Windows computer; the person skips Bitwarden for now.",
+  "os": "windows",
+  "dev_root": "C:/heim",
+  "language": "en",
+  "person_name": "Alex Berg",
+  "permissions": false,
+  "programs": {
+    "git": false,
+    "gh": false,
+    "pyyaml": false
+  },
+  "package_manager": true,
+  "bitwarden": {
+    "installed": false
+  },
+  "github": {
+    "account": null
+  },
+  "gh_auth": null,
+  "git": {
+    "ready": false
+  },
+  "heim": {
+    "repo": false,
+    "cloned": false,
+    "written": false
+  },
+  "glass": {
+    "app": false
+  },
+  "person": {
+    "bitwarden": "skip"
+  },
+  "memory": {},
+  "ran": [],
+  "fail": {}
+}

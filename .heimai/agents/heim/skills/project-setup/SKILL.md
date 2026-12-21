@@ -4,8 +4,7 @@ source: heim
 owner: saga
 description: "Starts a new project in a Heim: a short intake, one question at a time, the summary confirmed, then the project's folder with its card and intake. Use when work starts on something that has no project yet; the agent that starts the work creates it."
 used_by: [saga, freya, mimir, viska]
-version: 0.1.0
-copied_from: whiteport-design-studio, skills/project-setup.md (2026-11-19), rewritten by the skill review
+version: 0.1.1
 tools: [heim/project-scaffold, heim/project-log]
 templates: [heim/project]
 guardrails: [heim/confirm-before-writing, heim/one-question-at-a-time]
@@ -35,14 +34,15 @@ One question per message, only what is still unknown.
 4. **Why:** the problem or the goal, in a sentence or two.
 5. **Known constraints:** an existing brand, a platform already decided, legal or accessibility requirements, a budget.
 6. **Languages.**
+7. **Where its material goes:** propose the folders the project's work will live in (content, arguments, research, deliveries) and let the person set and rename them; on their yes, add one line per folder under `structure:` in the floor plan (heimai-yaml.md, story 5.20 AC1b), so every agent puts new documents where a line says.
 
 When it matters: a milestone, references the client likes, integrations already known, and **where the code lives** (a folder in this repo such as `app/`, its own repo, or not decided yet), so Mimir knows where to build.
 
-Then the summary, from [the intake template](../../templates/project/00-intake.md), and the question whether to set it up. A correction is written in and the summary shown again.
+Then the summary, from [the intake template](../../templates/project/intake.md), and the question whether to set it up. A correction is written in and the summary shown again.
 
 ## Create
 
-Only on the person's yes: `scaffold.py create <slug> … --yes` writes `<projects>/<slug>/feature.yaml` and `01-brief/00-intake.md`. The project gets more folders later, when its work needs them (decision 26); until then it inherits that part from the Heim (the brand, the people, the impact map). The tool never overwrites, and without `--yes` it only shows what it would write.
+Only on the person's yes: `scaffold.py create <slug> … --yes` makes the project (its card, its brief folder through the [brief tool](../../tools/brief/tool.md), and `05-progress/`; the shape and what it holds are in [its tool.md](../../tools/project-scaffold/tool.md)), never overwriting, and without `--yes` it only shows what it would write. Run it, then evaluate what it printed; the project gets more folders later, when its work needs them (decision 26), made by their own scripts ([structures.md](../../structures.md)).
 
 The intake is read by the client too: commercial terms and private notes are kept out of it, and no credential is ever written in a file (name the password manager item instead).
 

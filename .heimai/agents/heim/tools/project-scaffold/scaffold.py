@@ -6,8 +6,10 @@
            [--language ...] [--milestone ...] [--code app/|repo|undecided] [--sources ...]
            [--projects-folder X] [--heim DIR] [--yes]
 
-A project is <projects>/<slug>/ with feature.yaml and 01-brief/00-intake.md
-(decision 26). Without --yes, create only prints what it would write. It never
+A project is <projects>/<slug>/ with feature.yaml, the brief folder brief/ (brief.md opening with the
+intake, overview.html, view.yaml and inputs/, written by the brief tool) and
+05-progress/ with the design log and vibe.md (decisions 26 and 44). No numbers in the brief's names (open-glass story
+8.8 AC6): in a Heim with `glass:`, the brief folder and brief.md get `order: 1` there. Without --yes, create only prints what it would write. It never
 overwrites and refuses a folder that exists. Folders come from the floor plan
 (../heim-floor/floor.py); templates from <tool dir>/../../templates/project/. See tool.md.
 """
@@ -17,14 +19,17 @@ import argparse
 import datetime as dt
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "heim-floor"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "brief"))
 import floor  # noqa: E402
+import shape  # noqa: E402
 
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-WDS_FOLDER = re.compile(r"^[A-G]-[A-Za-z]")       # A-Product-Brief, B-Trigger-Map, ...
+OLD_FOLDER = re.compile(r"^[A-G]-[A-Za-z]")       # A-Product-Brief, B-Trigger-Map, ...
 OPEN = {"open", "öppen", "oppen"}
 FIELDS = {   # intake field: what [needed] asks when it was not given
     "what": "what it is, in one sentence",
@@ -91,8 +96,8 @@ def describe(folder: Path) -> str:
         children = [c.name for c in folder.iterdir() if c.is_dir()]
     except OSError:
         children = []
-    if any(WDS_FOLDER.match(c) for c in children):
-        return "WDS layout (" + ", ".join(sorted(c for c in children if WDS_FOLDER.match(c))) + ")"
+    if any(OLD_FOLDER.match(c) for c in children):
+        return "old lettered layout (" + ", ".join(sorted(c for c in children if OLD_FOLDER.match(c))) + ")"
     return "no feature.yaml"
 
 
@@ -153,7 +158,7 @@ def cmd_create(a) -> int:
     f = floor.load(heim=a.heim)
     pf = pick_projects_folder(f, a.projects_folder)
     tpl = floor.templates_dir(__file__) / "project"
-    if not (tpl / "feature.yaml").is_file() or not (tpl / "00-intake.md").is_file():
+    if not all((tpl / n).is_file() for n in ("feature.yaml", "intake.md", "00-design-log.md", "vibe.md")):
         print(f"Error: no project templates at {tpl}", file=sys.stderr)
         return 2
     target = pf / a.slug
@@ -173,22 +178,33 @@ def cmd_create(a) -> int:
     card = (tpl / "feature.yaml").read_text(encoding="utf-8")
     for k, v in values.items():
         card = card.replace("{{" + k + "}}", yaml_quoted(v))
-    intake = (tpl / "00-intake.md").read_text(encoding="utf-8")
-    for k, v in values.items():
-        intake = intake.replace("{{" + k + "}}", v)
+    def fill(name: str) -> str:
+        text = (tpl / name).read_text(encoding="utf-8")
+        for k, v in values.items():
+            text = text.replace("{{" + k + "}}", v)
+        return text
+    intake, log, vibe = fill("intake.md"), fill("00-design-log.md"), fill("vibe.md")
+    # The brief opens with the intake (Mårten, 2026-12-05: one project template, never a bare intake file).
+    brief_tpl = floor.templates_dir(__file__) / "brief" / shape.BRIEF
+    brief_body = brief_tpl.read_text(encoding="utf-8").split("\n", 1)[1].lstrip("\n")
+    brief = (f"# Brief: {values['name']}\n\n## Intake\n\n" + intake.split("\n", 1)[1].lstrip("\n").rstrip()
+             + "\n\n" + brief_body)
 
     print(f"Heim: {f.name}  ({f.root})")
     print(f"{'Writing' if a.yes else 'Would write'} in {f.rel(pf)}/:")
-    print(f"  {a.slug}/\n    feature.yaml\n    01-brief/\n      00-intake.md")
+    print(f"  {a.slug}/\n    feature.yaml\n    brief/\n      brief.md          the brief, opening with the intake\n"
+          "      overview.html     the deck on top of the folder\n      view.yaml\n      inputs/sources.md\n"
+          "    05-progress/\n      00-design-log.md\n      vibe.md")
     if not a.yes:
         print("\n--- feature.yaml ---\n" + card.rstrip())
-        print("\n--- 01-brief/00-intake.md ---\n" + intake.rstrip())
+        print("\n--- brief/brief.md (the intake) ---\n" + intake.rstrip())
         print("\nNothing written: add --yes after the person has confirmed the summary.")
         return 0
 
     target.mkdir(parents=True, exist_ok=False)
     written = []
-    for rel, text in (("feature.yaml", card), ("01-brief/00-intake.md", intake)):
+    for rel, text in (("feature.yaml", card), ("brief/brief.md", brief),
+                      ("05-progress/00-design-log.md", log), ("05-progress/vibe.md", vibe)):
         p = target / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         with p.open("x", encoding="utf-8", newline="\n") as fh:
@@ -196,6 +212,23 @@ def cmd_create(a) -> int:
         written.append(p)
     for p in written:
         print(f"  wrote    {f.rel(p)}")
+    floor.stamp(target, "project-scaffold", "project")
+    # The overview, view.yaml and inputs/ come from the brief tool, so a project and a brief folder look the same.
+    lang = values.get("language", "")
+    cmd = [sys.executable, str(Path(__file__).resolve().parent.parent / "brief" / "brief.py"), "new",
+           str(target / "brief"), "--docs", "01", "--project", values["name"], "--heim", str(f.root)]
+    if re.fullmatch(r"[a-z]{2}", lang or ""):
+        cmd += ["--lang", lang]
+    out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
+    for line in out.stdout.splitlines():
+        if (line.strip().startswith("wrote") and shape.BRIEF not in line) or line.strip().startswith("glass:"):
+            print(line)
+    if out.returncode:
+        print("The brief tool failed: " + (out.stderr or out.stdout).strip()[:400], file=sys.stderr)
+        return 2
+    # the brief folder's place among the project's folders and the brief's in it, in a Heim with `glass:` (story 8.8 AC6)
+    for line in shape.glass_orders({target / "brief": 1, target / "brief" / shape.BRIEF: 1}, str(f.root)):
+        print("  " + line)
     open_fields = [k for k, v in values.items() if v.startswith("[needed")]
     if open_fields:
         print("Still [needed]: " + ", ".join(open_fields))

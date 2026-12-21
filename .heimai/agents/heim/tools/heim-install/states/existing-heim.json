@@ -1,0 +1,46 @@
+{
+  "preset": "existing-heim",
+  "about": "A new Mac for a person who already has a Heim on GitHub, alex-berg/alexs-heim: it is found and cloned, never a second made.",
+  "os": "mac",
+  "dev_root": "~/heim",
+  "language": "en",
+  "person_name": "Alex Berg",
+  "permissions": false,
+  "programs": {
+    "git": true,
+    "gh": true,
+    "pyyaml": true
+  },
+  "package_manager": true,
+  "bitwarden": {
+    "installed": false
+  },
+  "github": {
+    "account": "alex-berg"
+  },
+  "gh_auth": null,
+  "git": {
+    "ready": false
+  },
+  "heim": {
+    "repo": false,
+    "cloned": false,
+    "written": false
+  },
+  "glass": {
+    "app": false
+  },
+  "person": {
+    "bitwarden": "skip"
+  },
+  "memory": {},
+  "ran": [],
+  "fail": {},
+  "github_heims": [
+    {
+      "full": "alex-berg/alexs-heim",
+      "owner": "alex-berg",
+      "private": true
+    }
+  ]
+}

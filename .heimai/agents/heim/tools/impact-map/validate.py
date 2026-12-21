@@ -68,8 +68,25 @@ def walk(node, path: str, found: list):
             found.append(("placeholder", path, m.group(0)))
 
 
+def is_place(item) -> bool:
+    """A goal, persona or force whose name is still [needed]: a place from the template, not yet filled."""
+    return isinstance(item, dict) and isinstance(item.get("name"), str) and bool(NEEDED.fullmatch(item["name"].strip()))
+
+
 def blank(v) -> bool:
     return v is None or (isinstance(v, str) and not v.strip()) or v == [] or v == {}
+
+
+def check_id(item: dict, where: str, seen: set, errors: list, warnings: list) -> None:
+    """A persona's or force's id (P1, F1): unique in the map with the goals', so a scenario's step can link to it
+    (open-glass 3.23 AC2). Missing is a warning, since maps from before the ids still hold."""
+    i = item.get("id")
+    if blank(i):
+        warnings.append(f"{where}: no id, so no scenario step can link to it")
+    elif str(i) in seen:
+        errors.append(f"{where}: the id {i} is used twice")
+    else:
+        seen.add(str(i))
 
 
 def validate(data) -> tuple[list[str], list[str]]:
@@ -97,6 +114,9 @@ def validate(data) -> tuple[list[str], list[str]]:
             if str(gid) in ids:
                 errors.append(f"{where}: the id {gid} is used twice")
             ids.add(str(gid))
+        place = is_place(g)
+        if place:
+            warnings.append(f"{where}: still a place [needed]; fill it in a workshop or remove it")
         objectives = g.get("objectives")
         if not isinstance(objectives, list) or not objectives:
             errors.append(f"{where}: no objectives")
@@ -109,9 +129,10 @@ def validate(data) -> tuple[list[str], list[str]]:
                 errors.append(f"{ow}: not a map")
             elif blank(o.get("target")):
                 errors.append(f"{ow}: no target (a number and a date, or [needed: …] saying what is missing)")
-            elif NEEDED.search(str(o.get("target"))):
+            elif NEEDED.search(str(o.get("target"))) and not place:
                 warnings.append(f"{ow}: the target is still [needed]")
 
+    seen = set(ids)          # every id in the map: the goals', the personas' and the forces'
     personas = data.get("personas")
     if not isinstance(personas, list) or not personas:
         errors.append("personas: missing or empty")
@@ -124,6 +145,10 @@ def validate(data) -> tuple[list[str], list[str]]:
         for k in ("name", "priority"):
             if blank(p.get(k)):
                 errors.append(f"{where}: no {k}")
+        check_id(p, where, seen, errors, warnings)
+        place = is_place(p)
+        if place:
+            warnings.append(f"{where}: still a place [needed]; fill it in a workshop or remove it")
         pg = p.get("goals")
         if not isinstance(pg, list) or not pg:
             errors.append(f"{where}: no goals (the business goals it serves)")
@@ -141,6 +166,7 @@ def validate(data) -> tuple[list[str], list[str]]:
             if not isinstance(fo, dict):
                 errors.append(f"{fw}: not a map")
                 continue
+            check_id(fo, fw, seen, errors, warnings)
             d = str(fo.get("dir", ""))
             if d not in count:
                 errors.append(f"{fw}: dir is {fo.get('dir')!r}, must be \"+\" or \"-\"")
@@ -151,11 +177,21 @@ def validate(data) -> tuple[list[str], list[str]]:
                     errors.append(f"{fw}: no {k}")
             for k in SCORES:
                 v = fo.get(k)
-                if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= 5:
+                if isinstance(v, str) and NEEDED.fullmatch(v.strip()):
+                    # A tile Saga could not judge, asked of the person (open-glass 3.22 AC12).
+                    warnings.append(f"{fw}: {k} still [needed]; ask the person")
+                elif isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= 5:
                     errors.append(f"{fw}: {k} is {v!r}, must be a whole number 1-5")
+            # The tiles still Saga's proposal, until the person changes them or confirms the card (3.22 AC12).
+            prop = fo.get("proposed")
+            if prop is not None:
+                if not isinstance(prop, list) or any(str(x) not in SCORES for x in prop):
+                    errors.append(f"{fw}: proposed is {prop!r}, must list some of {', '.join(SCORES)}")
+                elif prop:
+                    warnings.append(f"{fw}: {', '.join(str(x) for x in prop)} still Saga's proposal; confirm with the person")
         lo, hi = FORCES_PER_DIRECTION
         for d, n in count.items():
-            if not lo <= n <= hi:
+            if not lo <= n <= hi and not place:
                 warnings.append(f"{where}: {n} forces in direction {d}, the norm is {lo}-{hi}")
     return errors, warnings
 
@@ -167,8 +203,9 @@ def ranking(data) -> list[str]:
         if not isinstance(p, dict):
             continue
         goals = ", ".join(str(g) for g in p.get("goals") or []) if isinstance(p.get("goals"), list) else ""
-        name = label_of(p, pi)
+        name = label_of({"name": p.get("name")}, pi)
         name = f"persona {pi + 1} (no name yet)" if name == str(pi) else name
+        name = f"{p['id']} {name}" if not blank(p.get("id")) else name
         out.append(f"{name} ({p.get('priority', '?')}{'; goals ' + goals if goals else ''})")
         scored = []
         for fo in p.get("forces") or []:
@@ -179,7 +216,8 @@ def ranking(data) -> list[str]:
                 scored.append((sum(vals), fo, vals))
         scored.sort(key=lambda t: t[0], reverse=True)
         for total, fo, vals in scored:
-            out.append(f"  {total:>2} {level(total):<6} {fo.get('dir', '?')} {fo.get('name', '')}"
+            fid = f"{fo['id']} " if not blank(fo.get("id")) else ""
+            out.append(f"  {total:>2} {level(total):<6} {fo.get('dir', '?')} {fid}{fo.get('name', '')}"
                        f"  (f{vals[0]} i{vals[1]} fit{vals[2]})")
         if not scored:
             out.append("  (no scored forces)")
@@ -191,10 +229,10 @@ def find_map(arg: str | None, heim: str | None) -> Path:
         p = Path(arg)
         return p / "impact-map.yaml" if p.is_dir() else p
     f = floor.load(heim=heim)
-    hits = sorted(f.heimdocs.glob("*impact-map/impact-map.yaml"))
-    if not hits:
-        raise floor.FloorError(f"no */impact-map.yaml under {f.heimdocs}; give the path")
-    return hits[0]
+    folder = floor.impact_map_folder(f)
+    if not folder or not (folder / "impact-map.yaml").is_file():
+        raise floor.FloorError(f"no impact-map.yaml at the floor plan's impact_map: or under {f.heimdocs}; give the path")
+    return folder / "impact-map.yaml"
 
 
 def main() -> int:

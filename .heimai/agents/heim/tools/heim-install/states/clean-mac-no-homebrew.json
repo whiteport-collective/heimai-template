@@ -1,0 +1,64 @@
+{
+  "preset": "clean-mac-no-homebrew",
+  "about": "A clean Mac as it comes: no Homebrew, no Python 3.10, only Node. The person wants Heim for film and photo.",
+  "os": "mac",
+  "dev_root": "~/heim",
+  "language": "en",
+  "person_name": "Alex Berg",
+  "permissions": false,
+  "programs": {
+    "git": false,
+    "gh": false,
+    "pyyaml": false
+  },
+  "package_manager": false,
+  "bitwarden": {
+    "installed": false
+  },
+  "github": {
+    "account": null
+  },
+  "gh_auth": null,
+  "git": {
+    "ready": false
+  },
+  "heim": {
+    "repo": false,
+    "cloned": false,
+    "written": false
+  },
+  "glass": {
+    "app": false
+  },
+  "person": {
+    "bitwarden": "use",
+    "purpose": [
+      "film-photo"
+    ]
+  },
+  "memory": {},
+  "ran": [],
+  "fail": {},
+  "python": false,
+  "agent_packages": {
+    "viska": {
+      "mac": [
+        "brew:ffmpeg-full!link",
+        "brew:exiftool",
+        "cask:adobe-dng-converter",
+        "pip:numpy",
+        "pip:rawpy",
+        "pip:pillow",
+        "pip:opencv-python",
+        "venv:whisper:faster-whisper",
+        "venv:whisper:av<17"
+      ],
+      "windows": [
+        "winget:Gyan.FFmpeg",
+        "winget:OliverBetz.ExifTool",
+        "winget:Adobe.DNGConverter",
+        "pip:faster-whisper"
+      ]
+    }
+  }
+}

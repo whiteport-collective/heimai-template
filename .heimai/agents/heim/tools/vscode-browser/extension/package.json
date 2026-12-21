@@ -1,0 +1,26 @@
+{
+  "name": "vscode-internal-browser-control",
+  "displayName": "VS Code Internal Browser Control",
+  "description": "Lets terminal scripts drive VS Code's integrated browser through a local HTTP API on an owner-only named pipe or unix socket. No TCP port, no MCP.",
+  "version": "0.1.0",
+  "publisher": "heim",
+  "private": true,
+  "engines": {
+    "vscode": "^1.112.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "vscodeInternalBrowserControl.status",
+        "title": "VS Code Internal Browser Control: Show Status"
+      }
+    ]
+  }
+}
