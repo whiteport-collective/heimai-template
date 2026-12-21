@@ -2,13 +2,13 @@
 # The Heim's changes to it go in agents/heim/customizations/ (never touched by the sync): the same path replaces, additions.md adds.
 # What only this Heim has goes in agents/local/; changes for every Heim go upstream as a pull request.
 generated_by: heim-sync
-source: HeimAI@e0017a3 agents/heim
+source: HeimAI@8795221 agents/heim
 name: heim
 repo: HeimAI
 path: agents/heim
-commit: e0017a3
+commit: '8795221'
 branch: main
-version: agents-v0.4.2
+version: agents-v0.4.3
 synced: '2026-12-21'
 objects:
   agents:
@@ -198,10 +198,10 @@ files:
   skills/manage-capabilities/references/contribute.md: cfa8c657e88148c2
   skills/manage-capabilities/references/front-matter.md: 3a959aa7b7f4e6a9
   skills/manage-capabilities/references/tool-design.md: b3c008ecf483b5a0
-  skills/onboarding/SKILL.md: cbcbab27c6c379f2
+  skills/onboarding/SKILL.md: 87b7f2d7545bcf45
   skills/onboarding/references/add-person.md: 6659b223631ed188
   skills/onboarding/references/business.md: 39a5d93f55ba0e04
-  skills/onboarding/references/first-install.md: 445f9cba5a3b214c
+  skills/onboarding/references/first-install.md: 69fff46bae5e9137
   skills/onboarding/references/new-computer.md: 3a247d7eb3dccdd4
   skills/onboarding/references/soul-interview.md: 1687a194f6ce3358
   skills/open-glass/SKILL.md: b5af5d87bcfc2f5d

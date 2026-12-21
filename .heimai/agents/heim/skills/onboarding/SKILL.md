@@ -4,7 +4,7 @@ source: heim
 owner: idun
 description: Gets a person into a Heim that already works and already knows them, built from an understanding of their working life rather than from defaults; also sets up a new computer, a business's Heim, and a new person in a Heim that exists. Use when someone starts with Heim ("kom igång", "install Heim", "set me up"), gets a new computer ("ny dator"), wants a Heim for their business, or joins a team that has one ("add Sara to our Heim").
 used_by: [idun]
-version: 0.6.4
+version: 0.6.5
 tools: [heim/heim-install, heim/heim-status, heim/heim-scaffold, heim/r2-setup, heim/machine, heim/heim-setup, heim/github, heim/watchdog]
 templates: [heim/heim]
 guardrails: [heim/scripted-install, heim/confirm-before-writing, heim/one-question-at-a-time, heim/idun-mandate]
