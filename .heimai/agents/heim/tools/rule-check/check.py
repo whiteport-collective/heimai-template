@@ -473,13 +473,52 @@ def meeting_unplanned(text: str) -> bool:
     head = text.split("\n---", 2)[0] if text.startswith("---") else ""
     return bool(re.search(r"^recording:", head, re.M)) and bool(re.search(r"^## Actions\b", text, re.M)) and not re.search(r"^## The plan updated\b", text, re.M)
 
+POST_RECORD = re.compile(r"(^|/)marketing/posts/(\d{4})/(\d{2})/(\d{4})-(\d{2})-\d{2}-[a-z0-9][a-z0-9-]*\.md$")
+POST_CSV_HEADER = "seen,at,kind,by,name,profile,id,count,state,text,link"
+
+
 def response_unlinked(path: str, text: str) -> bool:
     """A response post (where-things-lie, A response; open-glass story 3.40; Mårten, 2026-12-15) names the post it answers
-    and the channel that answered: a `post.md` in a `posts/` folder with `kind: response` lacks `reply_to:` or `channel:`."""
-    if not re.search(r"(^|/)posts/[^/]+/post\.md$", path):
+    and the channel that answered: a post record in `posts/<yyyy>/<mm>/` with `kind: response` lacks `reply_to:` or `channel:`."""
+    if not POST_RECORD.search(path):
         return False
     bare = lambda k: fm_value(text, k).strip("\"'").strip()
     return bare("kind") == "response" and not (bare("reply_to") and bare("channel"))
+
+
+def post_misplaced(path: str) -> str:
+    """The post format (where-things-lie, The format; Mårten, 2026-12-21, #137). Returns what is wrong with a path under a
+    project's `marketing/`, else "": a post is two files `posts/<yyyy>/<mm>/<yyyy-mm-dd>-<platform>-<slug>.md` and `.csv`, its year and
+    month the date's (anything may lie in a folder named like the stem); content is `actions/<yyyy>/<mm>/<file>.md`; a campaign
+    `campaigns/<yyyy>/<file>.md` (`ideas/` and `closed/<yyyy>/` apart)."""
+    m = re.search(r"(^|/)marketing/(posts|actions|campaigns)/(?P<rest>.+)$", path)
+    if not m:
+        return ""
+    kind, rest = m.group(2), m.group("rest")
+    if kind == "posts":
+        if re.fullmatch(r"\d{4}/\d{2}/[^/]+/.+", rest):
+            return ""
+        name = re.fullmatch(r"(\d{4})/(\d{2})/(\d{4})-(\d{2})-\d{2}-[a-z0-9][a-z0-9-]*\.(md|csv)", rest)
+        if not name:
+            return "a post is two files, `posts/<yyyy>/<mm>/<yyyy-mm-dd>-<platform>-<slug>.md` and `.csv`; no post folder with post.md, numbers.csv or comments/"
+        if (name.group(1), name.group(2)) != (name.group(3), name.group(4)):
+            return "its year and month folders are not the date in its name"
+        return ""
+    if kind == "actions":
+        return "" if re.fullmatch(r"\d{4}/\d{2}/[^/]+\.md", rest) or rest.endswith("index.md") else "content lies in `actions/<yyyy>/<mm>/`"
+    ok = re.fullmatch(r"(\d{4}|closed/\d{4})/[^/]+\.md", rest) or re.fullmatch(r"(ideas|closed)/[^/]+\.md", rest) or rest == "index.md"
+    return "" if ok else "a campaign lies in `campaigns/<yyyy>/`"
+
+
+def post_csv_bad(path: str, text: str, has_record) -> str:
+    """A post's CSV starts with the exact header and has a record with its stem beside it; `has_record(path)` says whether it does."""
+    if not re.search(r"(^|/)marketing/posts/\d{4}/\d{2}/[^/]+\.csv$", path):
+        return ""
+    first = text.lstrip("﻿").splitlines()[0].strip() if text.strip() else ""
+    if first != POST_CSV_HEADER:
+        return f"its header is not `{POST_CSV_HEADER}`"
+    return "" if has_record(path[:-4] + ".md") else "it has no record `.md` with its stem beside it"
+
 
 SENTENCE_END = re.compile(r"[.!?](?=\s+[A-ZÅÄÖ0-9\"“(])")
 
@@ -723,9 +762,13 @@ def main() -> int:
     unplanned = [p for p in added if p.endswith(".md") and not EXEMPT.search(p) and meeting_unplanned(git("show", f"HEAD:{p}"))]
     for u in unplanned:
         print(f"meeting-unplanned: {u} is a meeting report without `## The plan updated`; update the plan from what was said and list each change there (record-anything, after a meeting, step 5b)")
-    unlinked = [p for p in added if response_unlinked(p, git("show", f"HEAD:{p}") if p.endswith("post.md") else "")]
+    unlinked = [p for p in added if response_unlinked(p, git("show", f"HEAD:{p}") if POST_RECORD.search(p) else "")]
     for u in unlinked:
         print(f"response-unlinked: {u} is a response post without `reply_to:` or `channel:`; a response names the post it answers and our channel that answered (where-things-lie, A response)")
+    in_tree = lambda p: bool(git("ls-tree", "--name-only", "HEAD", "--", p).strip())
+    badpost = [f"{p}: {why}" for p in added for why in [post_misplaced(p) or post_csv_bad(p, git("show", f"HEAD:{p}") if p.endswith(".csv") else "", in_tree)] if why]
+    for b in badpost:
+        print(f"post-format: {b} (where-things-lie, The format)")
     wordy = [f"{p}: {t}" for p in added if p.endswith(".md") for t in tour_wordy(p, git("show", f"HEAD:{p}"))]
     modified = [l.split("\t", 1)[1] for l in git("diff", "--name-status", "--diff-filter=M", f"{args.base}...HEAD").splitlines()]
     new_main = set(added)
@@ -757,8 +800,8 @@ def main() -> int:
         print(f"off-template: {o}; a folder made from a template keeps its shape (`brief.py check` says what to move)")
     for o in off_old:
         print(f"warning off-template (an old folder, not counted): {o}")
-    print(f"rule-check: {len(place) + len(old_face) + len(todo_face) + len(hand) + len(bad) + len(pane) + len(unmade) + len(personal) + len(screen) + len(wt) + len(off_new) + len(unm_new) + len(miss) + len(noapp) + len(pptx) + len(bare) + len(unplanned) + len(wds) + len(unlinked) + len(wordy) + len(unoffered) + len(unbumped) + len(misplaced) + len(nokit) + len(heimapp) + lost} finding(s) in {len(added)} added file(s) and the lines the change adds")
-    return 1 if place or old_face or todo_face or hand or bad or pane or unmade or personal or screen or wt or off_new or unm_new or miss or noapp or pptx or bare or unplanned or wds or unlinked or wordy or unoffered or unbumped or misplaced or nokit or heimapp or lost else 0
+    print(f"rule-check: {len(place) + len(old_face) + len(todo_face) + len(hand) + len(bad) + len(pane) + len(unmade) + len(personal) + len(screen) + len(wt) + len(off_new) + len(unm_new) + len(miss) + len(noapp) + len(pptx) + len(bare) + len(unplanned) + len(wds) + len(unlinked) + len(badpost) + len(wordy) + len(unoffered) + len(unbumped) + len(misplaced) + len(nokit) + len(heimapp) + lost} finding(s) in {len(added)} added file(s) and the lines the change adds")
+    return 1 if place or old_face or todo_face or hand or bad or pane or unmade or personal or screen or wt or off_new or unm_new or miss or noapp or pptx or bare or unplanned or wds or unlinked or badpost or wordy or unoffered or unbumped or misplaced or nokit or heimapp or lost else 0
 
 
 if __name__ == "__main__":

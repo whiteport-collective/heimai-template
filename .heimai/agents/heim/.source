@@ -2,12 +2,13 @@
 # The Heim's changes to it go in agents/heim/customizations/ (never touched by the sync): the same path replaces, additions.md adds.
 # What only this Heim has goes in agents/local/; changes for every Heim go upstream as a pull request.
 generated_by: heim-sync
-source: HeimAI@3976812 agents/heim
+source: HeimAI@e0017a3 agents/heim
 name: heim
 repo: HeimAI
 path: agents/heim
-commit: '3976812'
-version: agents-v0.4.1
+commit: e0017a3
+branch: main
+version: agents-v0.4.2
 synced: '2026-12-21'
 objects:
   agents:
@@ -197,10 +198,10 @@ files:
   skills/manage-capabilities/references/contribute.md: cfa8c657e88148c2
   skills/manage-capabilities/references/front-matter.md: 3a959aa7b7f4e6a9
   skills/manage-capabilities/references/tool-design.md: b3c008ecf483b5a0
-  skills/onboarding/SKILL.md: 426723517e11fc56
+  skills/onboarding/SKILL.md: cbcbab27c6c379f2
   skills/onboarding/references/add-person.md: 6659b223631ed188
   skills/onboarding/references/business.md: 39a5d93f55ba0e04
-  skills/onboarding/references/first-install.md: 965fdea653891e2d
+  skills/onboarding/references/first-install.md: 445f9cba5a3b214c
   skills/onboarding/references/new-computer.md: 3a247d7eb3dccdd4
   skills/onboarding/references/soul-interview.md: 1687a194f6ce3358
   skills/open-glass/SKILL.md: b5af5d87bcfc2f5d
@@ -435,9 +436,9 @@ files:
   tools/r2-setup/r2_setup.py: 32a7318784513a8f
   tools/r2-setup/test_r2_setup.py: 6de71c0f20e336c9
   tools/r2-setup/tool.md: '3937331444944842'
-  tools/rule-check/check.py: 2a5494210ad98ee8
-  tools/rule-check/test_check.py: bdaf99e83c1c4a30
-  tools/rule-check/tool.md: 7aa4dece9349f493
+  tools/rule-check/check.py: aaf176dcebbb869a
+  tools/rule-check/test_check.py: c2629cbfb95efd44
+  tools/rule-check/tool.md: 69461dfe0d71d24d
   tools/scenario-index/index.py: 1c636fd00825935e
   tools/scenario-index/new.py: d6697859a2aea754
   tools/scenario-index/test_new.py: 6e52d666a5a379f3

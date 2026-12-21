@@ -187,7 +187,7 @@ class MeetingUnplanned(unittest.TestCase):
 class ResponseUnlinked(unittest.TestCase):
     def test_response_without_reply_to_or_channel_is_found(self):
         from check import response_unlinked
-        p = "marketing/posts/2026-12-15-linkedin-re-anna-berg/post.md"
+        p = "marketing/posts/2026/12/2026-12-15-linkedin-re-anna-berg.md"
         ok = '---\nkind: response\nchannel: "linkedin-alex-berg"\nreply_to: "https://www.linkedin.com/feed/update/1"\n---\nWell said.\n'
         self.assertFalse(response_unlinked(p, ok))
         self.assertTrue(response_unlinked(p, ok.replace('reply_to: "https://www.linkedin.com/feed/update/1"', 'reply_to: ""')))
@@ -195,6 +195,34 @@ class ResponseUnlinked(unittest.TestCase):
         # A post of our own, or a file elsewhere, is not checked.
         self.assertFalse(response_unlinked(p, "---\nchannel: x\n---\n"))
         self.assertFalse(response_unlinked("notes/post.md", '---\nkind: response\n---\n'))
+        self.assertFalse(response_unlinked("marketing/posts/2026-12-15-linkedin-re-anna-berg/post.md", '---\nkind: response\n---\n'))
+
+
+class PostFormat(unittest.TestCase):
+    """The post format (where-things-lie, The format; Mårten, 2026-12-21, #137, HEI-374)."""
+
+    def test_good_paths(self):
+        for ok in ("p/marketing/posts/2026/12/2026-12-20-linkedin-hillcrest.md", "marketing/posts/2026/12/2026-12-20-linkedin-hillcrest.csv",
+                   "marketing/posts/2026/12/2026-12-20-linkedin-hillcrest/receipts/done.png", "marketing/posts/2026/12/2026-12-20-linkedin-hillcrest/c-1.md",
+                   "marketing/actions/2026/12/002-01-slug.md", "marketing/campaigns/2026/002-hillcrest.md", "marketing/campaigns/closed/2026/001-x.md",
+                   "marketing/campaigns/ideas/idea.md", "marketing/channels/linkedin/a.md", "notes/posts/x.md"):
+            self.assertEqual(check.post_misplaced(ok), "", ok)
+
+    def test_the_old_forms_are_found(self):
+        for bad in ("marketing/posts/2026-12-20-linkedin-x/post.md", "marketing/posts/2026-12-20-linkedin-x/numbers.csv",
+                    "marketing/posts/2026/12/post.md", "marketing/posts/2026/11/2026-12-20-linkedin-x.md", "marketing/posts/2026/12/2026-12-20-linkedin-x.txt",
+                    "marketing/actions/002-01-slug.md", "marketing/actions/2026/002-01-slug.md", "marketing/campaigns/002-hillcrest.md"):
+            self.assertNotEqual(check.post_misplaced(bad), "", bad)
+
+    def test_the_csv_has_its_header_and_its_record(self):
+        p = "marketing/posts/2026/12/2026-12-20-linkedin-x.csv"
+        head = check.POST_CSV_HEADER + "\n"
+        self.assertEqual(check.post_csv_bad(p, head, lambda f: f.endswith(".md")), "")
+        self.assertEqual(check.post_csv_bad(p, "﻿" + head + '2026-12-20T10:00,,views,,,,,12,,,\n', lambda f: True), "")
+        self.assertIn("header", check.post_csv_bad(p, "read_at,views,likes\n", lambda f: True))
+        self.assertIn("header", check.post_csv_bad(p, "", lambda f: True))
+        self.assertIn("record", check.post_csv_bad(p, head, lambda f: False))
+        self.assertEqual(check.post_csv_bad("notes/x.csv", "a,b\n", lambda f: False), "")
 
 
 class TourWordy(unittest.TestCase):
